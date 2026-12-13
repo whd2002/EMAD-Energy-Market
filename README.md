@@ -80,70 +80,70 @@ Energy and money are distinct assets. One E-token per kWh in the manuscript corr
 
 **Effective reserves and price formation.** Following manuscript Equations (9)–(10), define
 
-$$
+```math
 \begin{aligned}
 X_{i,k}&=E_{i,k}^{r}+E_i^{v},&
 Y_{i,k}&=M_{i,k}^{r}+M_i^{v},\\
 K_{i,k}&=X_{i,k}Y_{i,k},&
 p_{i,k}&=\frac{Y_{i,k}}{X_{i,k}}.
 \end{aligned}
-$$
+```
 
 The initial concentrated-liquidity state satisfies
 
-$$
+```math
 E_i^{v}=\frac{L_i}{\sqrt{p_i^{\mathrm{up}}}},
 \qquad
 M_i^{v}=L_i\sqrt{p_i^{\mathrm{lo}}},
 \qquad
 K_{i,0}=L_i^2.
-$$
+```
 
 For the fee-free curve at a feasible price $p$, real reserves can be written as
 
-$$
+```math
 E_i^{r}(p)
 =L_i\left(\frac{1}{\sqrt p}-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}\right),
 \qquad
 M_i^{r}(p)
 =L_i\left(\sqrt p-\sqrt{p_i^{\mathrm{lo}}}\right).
-$$
+```
 
 At the upper endpoint, real energy is exhausted; at the lower endpoint, real money is exhausted. These expressions describe the initial fee-free liquidity geometry. During trading, nonnegative real balances and post-swap tariff bounds are enforced separately, including the effect of fees.
 
 **Symmetric initialization.** Equation (13) chooses the price so the pool can release and absorb the same quantity of energy before reaching either endpoint:
 
-$$
+```math
 \frac{1}{\sqrt{p_i^{\mathrm{eq}}}}
 -\frac{1}{\sqrt{p_i^{\mathrm{up}}}}
 =
 \frac{1}{\sqrt{p_i^{\mathrm{lo}}}}
 -\frac{1}{\sqrt{p_i^{\mathrm{eq}}}}.
-$$
+```
 
 Solving this condition gives
 
-$$
+```math
 p_i^{\mathrm{eq}}
 =
 \frac{4p_i^{\mathrm{lo}}p_i^{\mathrm{up}}}
 {\left(\sqrt{p_i^{\mathrm{lo}}}+\sqrt{p_i^{\mathrm{up}}}\right)^2}.
-$$
+```
 
 For an initial real-energy allocation $E_{i,0}^{r}$,
 
-$$
+```math
 L_i=
 \frac{E_{i,0}^{r}}
 {1/\sqrt{p_i^{\mathrm{eq}}}-1/\sqrt{p_i^{\mathrm{up}}}},
 \qquad
 M_{i,0}^{r}
 =L_i\left(\sqrt{p_i^{\mathrm{eq}}}-\sqrt{p_i^{\mathrm{lo}}}\right).
-$$
+```
 
 **LP contributions.** An LP adding energy $e_{il}$ at the equilibrium price contributes liquidity $L_{il}$ and money $m_{il}$:
 
-$$
+```math
 L_{il}=
 \frac{e_{il}}
 {1/\sqrt{p_i^{\mathrm{eq}}}-1/\sqrt{p_i^{\mathrm{up}}}},
@@ -151,7 +151,7 @@ L_{il}=
 m_{il}=L_{il}\left(\sqrt{p_i^{\mathrm{eq}}}-\sqrt{p_i^{\mathrm{lo}}}\right),
 \qquad
 c_{il}=\frac{L_{il}}{\sum_j L_{ij}}.
-$$
+```
 
 This relationship connects the proportional deposit rule in Equations (14)–(16) with the LP shares in Equations (36)–(38). <code>ConcentratedPool.add_liquidity</code> supports initialization-stage additions at equilibrium. Finalization accepts explicit LP shares; the runner uses an aggregate LP by default.
 
@@ -159,40 +159,40 @@ This relationship connects the proportional deposit rule in Equations (14)–(16
 
 **Exact-output buying.** If $e$ units of energy are drawn from a pool, the gross money quote and fee are
 
-$$
+```math
 m_i^{\mathrm{buy}}(e)
 =\frac{K_{i,k}}{X_{i,k}-e}-Y_{i,k}
 =\frac{Y_{i,k}e}{X_{i,k}-e},
 \qquad
 F_i^{\mathrm{buy}}=\tau m_i^{\mathrm{buy}}(e).
-$$
+```
 
 The denominator must be positive, real energy must cover the withdrawal, and the resulting price must remain admissible. The fee-free average execution price and relative slippage are
 
-$$
+```math
 \bar p_i^{\mathrm{buy}}=\frac{m_i^{\mathrm{buy}}(e)}{e},
 \qquad
 \frac{\bar p_i^{\mathrm{buy}}-p_{i,k}}{p_{i,k}}
 =\frac{e}{X_{i,k}-e}.
-$$
+```
 
 A larger effective reserve reduces slippage for the same transaction size. It does not remove the need for a physical seller, sufficient real reserves, or an admissible transmission allocation.
 
 **Local sell commitments.** A seller submitting energy $q$ obtains
 
-$$
+```math
 m_i^{\mathrm{sell}}(q)
 =Y_{i,k}-\frac{K_{i,k}}{X_{i,k}+q}
 =\frac{Y_{i,k}q}{X_{i,k}+q},
 \qquad
 F_i^{\mathrm{sell}}=\tau m_i^{\mathrm{sell}}(q).
-$$
+```
 
 The net receipt is $m_i^{\mathrm{sell}}-F_i^{\mathrm{sell}}$. The original committed quantity, gross quote, and fee are retained for proportional reversal at finalization. Sellers submit to their own regional pool; cross-regional access is exercised through buyer matching.
 
 **Reserve updates.** The balance rules in Equations (20) and (24) are
 
-$$
+```math
 \begin{aligned}
 \text{Buy:}\quad E_{i,k+1}^{r}
 &=E_{i,k}^{r}-e,&
@@ -203,33 +203,33 @@ M_{i,k+1}^{r}
 M_{i,k+1}^{r}
 &=M_{i,k}^{r}-m_i^{\mathrm{sell}}+F_i^{\mathrm{sell}}.
 \end{aligned}
-$$
+```
 
 Retained fees increase the effective product:
 
-$$
+```math
 K_{i,k+1}^{\mathrm{buy}}
 =K_{i,k}+(X_{i,k}-e)F_i^{\mathrm{buy}},
 \qquad
 K_{i,k+1}^{\mathrm{sell}}
 =K_{i,k}+(X_{i,k}+q)F_i^{\mathrm{sell}}.
-$$
+```
 
 The next quote uses this current product. The initial identity $K_{i,0}=L_i^2$ is not imposed unchanged after fee-bearing trades.
 
 **Buyer optimization.** For buyer $b$ and candidate seller $s$ in pool $i(s)$,
 
-$$
+```math
 e_{bs}=d_b+\ell_{bs},
 \qquad
 C_{bs}
 =m_{i(s)}^{\mathrm{buy}}(e_{bs})
 +F_{i(s)}^{\mathrm{buy}}(e_{bs}).
-$$
+```
 
 The seller-selection problem in Equations (31)–(32) is
 
-$$
+```math
 \begin{aligned}
 s^\star\in\arg\min_{s\in\mathcal S_b}\quad &C_{bs}\\
 \text{subject to}\quad
@@ -241,14 +241,14 @@ s^\star\in\arg\min_{s\in\mathcal S_b}\quad &C_{bs}\\
 \le\mathbf V+\mathbf S_v\Delta\mathbf P_{bs}
 \le\mathbf V_{\max}.
 \end{aligned}
-$$
+```
 
 Here $\mathcal S_b$ contains eligible, already-submitted commitments. The signs of $\mathbf S_f,\mathbf S_v$ and $\Delta\mathbf P_{bs}$ follow the manuscript's injection/withdrawal convention. The repository additionally checks real pool balances, post-swap spot prices, and the buyer's all-in acceptance condition:
 
-$$
+```math
 C_{bs}\le d_b
 \min\left(p_{\mathrm{home}(b)}^{\mathrm{up}},p_b^{\mathrm{limit}}\right).
-$$
+```
 
 Seller acceptance similarly requires the net receipt per committed MWh to satisfy the local feed-in tariff and seller reservation price. Spot-price bounds and all-in transaction limits are different: fees and losses can make a delivery unattractive even when the pool spot price is within its interval.
 
@@ -258,7 +258,7 @@ Seller acceptance similarly requires the net receipt per committed MWh to satisf
 
 The manuscript's auxiliary-variable power-flow model, Equations (25)–(29), takes the form
 
-$$
+```math
 \begin{aligned}
 \mathbf P^\ast&=\mathbf P\oslash\mathbf V,&
 \mathbf Q^\ast&=\mathbf Q\oslash\mathbf V,\\
@@ -268,16 +268,16 @@ $$
 -\mathbf H_v\left(\mathbf r\odot\mathbf A_f(\mathbf P\oslash\mathbf V)\right)
 -\mathbf H_v\left(\mathbf x\odot\mathbf A_f(\mathbf Q\oslash\mathbf V)\right).
 \end{aligned}
-$$
+```
 
 $\mathbf A_f$ maps node demand to feeder flows; $\mathbf H_v$ represents feeder-to-node paths; $\mathbf r,\mathbf x$ are resistance and reactance vectors. Elementwise multiplication and division are written as $\odot$ and $\oslash$. Voltage occurs on both sides, so the calculation requires a fixed-point iteration with an explicit convergence criterion. Physical flows are recovered using parent-node voltages.
 
 For a unit reference voltage, Equation (30) gives network loss as
 
-$$
+```math
 P_{\mathrm{loss}}
 =\sum_n P_n\left(\frac{1}{V_n}-1\right).
-$$
+```
 
 The time interval connects the energy and power formulations: $e/\Delta t$ is average power for energy $e$ within the slot. Per-unit inputs must share a consistent base. Network-level losses also require a declared transaction-level allocation before being assigned to a buyer.
 
@@ -292,9 +292,9 @@ The default DC backend omits reactive-power control, uses nominal voltage unless
 
 For an accepted transaction, the buyer receives $d_b$, the commitment supplies $e_{bs}$, and the zero account records the loss, following Equation (21):
 
-$$
+```math
 E_{\mathrm{zero}}^{k+1}=E_{\mathrm{zero}}^{k}+\ell_{bs}.
-$$
+```
 
 Loss energy is therefore distinguished from useful delivery instead of being recorded as additional buyer consumption.
 
@@ -302,27 +302,27 @@ Loss energy is therefore distinguished from useful delivery instead of being rec
 
 Let seller $s$ have deposited $q_s$ and supplied $q_s^{\mathrm{sold}}$. For $q_s>0$,
 
-$$
+```math
 r_s=q_s-q_s^{\mathrm{sold}},
 \qquad
 \theta_s=\frac{r_s}{q_s}.
-$$
+```
 
 Equation (35) reverses the unexecuted fraction at its original recorded quote and fee:
 
-$$
+```math
 E_s^{\mathrm{return}}=r_s,
 \qquad
 M_s^{\mathrm{return}}=\theta_sM_s^{\mathrm{sell}},
 \qquad
 F_s^{\mathrm{return}}=\theta_sF_s^{\mathrm{sell}}.
-$$
+```
 
 The seller receives the remaining energy and proportional fee refund while returning the corresponding gross money receipt. This is the reversal of a commitment, not a new trade at the final pool price.
 
 The real assets available for LP distribution are
 
-$$
+```math
 \begin{aligned}
 E_i^{\mathrm{dist}}
 &=E_i^{r,\mathrm{end}}-\sum_{s\in\mathcal S_i}E_s^{\mathrm{return}},\\
@@ -331,17 +331,17 @@ M_i^{\mathrm{dist}}
 +\sum_{s\in\mathcal S_i}
 \left(M_s^{\mathrm{return}}-F_s^{\mathrm{return}}\right).
 \end{aligned}
-$$
+```
 
 LP $l$ receives
 
-$$
+```math
 E_{il}^{\mathrm{left}}=c_{il}E_i^{\mathrm{dist}},
 \qquad
 M_{il}^{\mathrm{left}}=c_{il}M_i^{\mathrm{dist}},
 \qquad
 \sum_l c_{il}=1.
-$$
+```
 
 Virtual reserves are excluded. Fees are already included in distributable money and must not create a second payout. Finalization closes the pool; the next slot starts with newly initialized reserves.
 
@@ -349,41 +349,41 @@ Virtual reserves are excluded. Fees are already included in distributable money 
 
 The seller utility in Equation (39) measures net proceeds relative to the feed-in outside option, after refunds, fees, and penalties:
 
-$$
+```math
 \mathcal Q_s
 =\left(M_s^{\mathrm{sell}}-M_s^{\mathrm{return}}\right)
 -p_{\mathrm{home}(s)}^{\mathrm{lo}}\left(q_s-E_s^{\mathrm{return}}\right)
 -\left(F_s^{\mathrm{sell}}-F_s^{\mathrm{return}}\right)
 -\phi_s-\varphi_s.
-$$
+```
 
 Equation (41) values an LP's final assets against its original contribution:
 
-$$
+```math
 \mathcal Q_{il}^{\mathrm{LP}}
 =\left(p_i^{\mathrm{lo}}E_{il}^{\mathrm{left}}+M_{il}^{\mathrm{left}}\right)
 -\left(p_i^{\mathrm{lo}}e_{il}+m_{il}\right).
-$$
+```
 
 The manuscript's shortfall term, Equation (42), is
 
-$$
+```math
 \phi_s=\alpha p_i^{\mathrm{up}}
 \left[A_s-B_s-\eta_i\right]^+,
 \qquad
 \alpha>1,\qquad
 [z]^+=\max(z,0).
-$$
+```
 
 $A_s$ is declared supply, $B_s$ is deliverable supply, and $\eta_i$ is a tolerance. The current helper is a reduced case without this tolerance, and the benchmark does not include observed-truth acquisition or counterfactual replay. A penalty helper is not an implementation or validation of the entire incentive-compatibility analysis.
 
 For buyer utility, the local runner uses avoided retail expenditure on **net delivered energy**:
 
-$$
+```math
 \mathcal Q_b^{\mathrm{runner}}
 =\sum_{j\in\mathcal T_b}
 \left(p_{\mathrm{home}(b)}^{\mathrm{up}}d_{b,j}-C_{b,j}\right).
-$$
+```
 
 This convention is explicit because manuscript Equation (40) uses pool-indexed tariffs and its own $E_{\mathrm{buy}}$ notation, which elsewhere includes loss compensation. Exact replication must align utility accounting and normalization with the original experiment.
 
