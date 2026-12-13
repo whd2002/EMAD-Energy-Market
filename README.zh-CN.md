@@ -4,15 +4,17 @@
 
 作者：Hengdi Wang、Yebo Feng、Konglin Zhu、Lin Zhang、Jiahua Xu。
 
-![论文图 1：原始场景图](docs/assets/paper/figure-01.png)
+EMAD 面向跨区域能源交易中的流动性分散问题，将区域自动做市商的连续报价与能源交付约束结合。本项目按数学机制、方法实现、对比基线和实验图组织论文配套研究代码。
 
-**论文原始场景图。** 直接从论文第 5 页提取，展示区域 DEX、流动性池、能源用户和链上／链下关系，没有重新绘制。
+<p align="center">
+  <a href="docs/assets/paper/figure-01.png">
+    <img src="docs/assets/paper/figure-01.png" alt="论文图 1：区域能源市场、流动性池和物理／代币交付" width="480">
+  </a>
+</p>
 
-![论文图 3：原始方法图](docs/assets/paper/figure-03.png)
+**图 1：系统场景。** 每个区域维护本地池，买家可跨区域访问满足交付约束的能源；物理能源流与代币结算通过链下、链上两层协调。点击可查看完整原图。
 
-**论文原始方法图。** 初始化、交易和结算三个阶段对应方法实现。[查看完整方法图 1–4](docs/METHOD.md)。
-
-> **本轮只写代码，不执行或验证。** 已删除此前自行生成的结果图和 Mermaid 示意图。页面只展示论文原图。新增图 5–10 的逐图实现，覆盖 22 个子图；没有运行实验、绘图脚本、测试或代码验证。自动 CI 已改为手动触发，提交不会自动运行实验。
+> **项目范围。** 页面展示论文原图，并明确区分论文报告结果、独立适配实现与本地历史记录。逐图代码未经执行或验证；实验、测试与 CI 均保留为手动执行。原始方法图位于[方法文档](docs/METHOD.md)，实验图和代码位于[实验索引](docs/experiments/README.md)。
 
 [English research overview](README.md) · [实现范围](docs/IMPLEMENTATION_STATUS.md) · [基线检索](docs/BASELINE_SOURCES.md) · [复现说明](docs/REPRODUCIBILITY.md)
 
@@ -26,29 +28,244 @@
 
 EMAD 的核心在于把金融层面的流动性与物理层面的能源交付联系起来。交易需要考虑传输损耗、线路容量和电压等约束，能源代币不能简单等同于可以无损转移的金融资产。论文采用链上结算与链下计算相结合的架构：资产记录与交易结果属于结算层，潮流计算和匹配选择属于计算层。
 
-## 方法实现
+## 方法模型与完整流程
 
-### 初始化
+<p align="center">
+  <a href="docs/assets/paper/figure-03.png">
+    <img src="docs/assets/paper/figure-03.png" alt="论文图 3：初始化、交易与结算三个阶段" width="900">
+  </a>
+</p>
 
-区域电价下界为上网电价，上界为电网零售电价。代码按照论文公式 (13) 计算平衡初始价格，并按照公式 (9)–(16) 建立真实储备、虚拟储备和集中流动性。虚拟代币只参与报价，不会被当作真实能源或现金发给用户。
+**图 3：EMAD 方法架构。** 在每个时隙中，系统先初始化区域池，再进行卖家承诺与买家匹配，最后退还未成交部分并分配 LP 资产。[完整方法原图 1–4](docs/METHOD.md)。
 
-论文采用 Uniswap V2 的恒定乘积直觉，并进一步引入集中流动性。代码遵循后者。手续费保留在真实货币储备中，因此有手续费交易后的乘积会增加，代码不会把初始无手续费乘积错误地永久固定。
+### 变量、单位与状态
 
-### 交易
+以 $i$ 表示区域池，$k$ 表示时隙内交易序号。区域上网电价与零售电价分别为 $p_i^{\mathrm{lo}}$、$p_i^{\mathrm{up}}$。真实储备 $E_{i,k}^{r},M_{i,k}^{r}$ 是可结算资产；虚拟储备 $E_i^{v},M_i^{v}$ 只用于构造集中流动性价格曲线，不能作为真实电量或现金分配。
 
-卖家只能向自己的区域池提交能源。买家提交精确的净交付需求，系统枚举已提交且仍有可用能源的卖家，检查实际能源需求与损耗、线路约束、池储备和买家电价上限，并选择总成本最低的可行候选者。
+| 符号 | 含义 |
+|---|---|
+| $X_{i,k},Y_{i,k}$ | 真实储备加虚拟储备之后的有效储备 |
+| $L_i,K_{i,k}$ | 初始流动性参数、当前有效储备乘积 |
+| $\tau$ | 手续费率，论文采用 0.003 |
+| $d_b$ | 买家需要的净交付能源 |
+| $\ell_{bs}$ | 从卖家 $s$ 向买家 $b$ 交付产生的损耗 |
+| $e_{bs}=d_b+\ell_{bs}$ | 卖家需要提供的总能源 |
+| $q_s^{\mathrm{rem}}$ | 卖家的剩余可用能源承诺 |
+| $\Delta t$ | 时隙长度，能量通过 $e/\Delta t$ 转换为平均功率 |
 
-单个 EMAD 买单不拆分到多个卖家或多个池，这遵循论文第 7.1 节的限制。当前代码采用直接枚举候选者，而非附录中的对偶次梯度选择算法，因此不应把本地运行时间与论文原始算法时间直接等同。
+代码统一采用 MWh 与货币/MWh。论文的 1 E-token = 1 kWh 对应 1 MWh = 1,000 E-token。讨论单个时隙时省略时间下标，但不同时间的电价和初始池状态不能默认相同。
 
-### 结算
+### 第一阶段：确定价格区间并建立集中流动性
 
-时隙结束后，卖家收到尚未售出的能源承诺，同时按比例退还之前收到的货币，获得对应未成交部分的手续费返还。剩余真实资产按流动性份额分配给 LP。手续费已经包含在货币资产中，不会重复分配。池在结算后关闭，下一个时隙重新初始化。
+有效储备、当前乘积与池价格满足：
 
-### 物理模型
+$$
+\begin{aligned}
+X_{i,k}&=E_{i,k}^{r}+E_i^{v},&
+Y_{i,k}&=M_{i,k}^{r}+M_i^{v},\\
+K_{i,k}&=X_{i,k}Y_{i,k},&
+p_{i,k}&=\frac{Y_{i,k}}{X_{i,k}}.
+\end{aligned}
+$$
 
-默认演示使用带符号的 DC PTDF 与增量电阻损耗近似，统一检查所有线路。默认电压为标称电压；只有显式提供电压灵敏度时才进行相应线性检查。因此，这不是完整 AC 潮流可行性验证。
+依据论文公式 (9)–(10)，虚拟储备为
 
-项目还提供独立的 OC-PF 固定点函数，对应论文公式 (25)–(30)，可接受调用者提供的径向网络矩阵。它没有被自动套用到欧洲网状输电网络，原文在两类网络之间的映射需要进一步明确。
+$$
+E_i^{v}=\frac{L_i}{\sqrt{p_i^{\mathrm{up}}}},
+\qquad
+M_i^{v}=L_i\sqrt{p_i^{\mathrm{lo}}},
+\qquad
+K_{i,0}=L_i^2.
+$$
+
+初始无手续费曲线上，价格 $p$ 对应的真实储备为
+
+$$
+E_i^{r}(p)=L_i\left(\frac{1}{\sqrt p}-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}\right),
+\qquad
+M_i^{r}(p)=L_i\left(\sqrt p-\sqrt{p_i^{\mathrm{lo}}}\right).
+$$
+
+因此，价格达到上界时真实能源储备耗尽，达到下界时真实货币储备耗尽。真实储备是否充足与虚拟储备大小是两回事；大虚拟储备不能替代真实供能。
+
+为了让池在价格上涨、下降两个方向上可释放和吸收的能源量相同，初始平衡价格满足
+
+$$
+\frac{1}{\sqrt{p_i^{\mathrm{eq}}}}-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}
+=
+\frac{1}{\sqrt{p_i^{\mathrm{lo}}}}-\frac{1}{\sqrt{p_i^{\mathrm{eq}}}}.
+$$
+
+由此得到公式 (13)：
+
+$$
+p_i^{\mathrm{eq}}
+=
+\frac{4p_i^{\mathrm{lo}}p_i^{\mathrm{up}}}
+{\left(\sqrt{p_i^{\mathrm{lo}}}+\sqrt{p_i^{\mathrm{up}}}\right)^2}.
+$$
+
+给定 LP 投入的真实能源 $E_{i,0}^{r}$，可进一步确定
+
+$$
+L_i=
+\frac{E_{i,0}^{r}}
+{1/\sqrt{p_i^{\mathrm{eq}}}-1/\sqrt{p_i^{\mathrm{up}}}},
+\qquad
+M_{i,0}^{r}=L_i\left(\sqrt{p_i^{\mathrm{eq}}}-\sqrt{p_i^{\mathrm{lo}}}\right).
+$$
+
+所有 LP 在同一初始价格下按比例加入流动性；若 LP $l$ 对应流动性贡献 $L_{il}$，其结算份额为 $c_{il}=L_{il}/\sum_j L_{ij}$。这将初始化存款比例与最终资产分配联系起来。
+
+### 第二阶段：报价、手续费与跨区域匹配
+
+**买入报价。** 从池中取出能源 $e$ 时，买家支付的基础金额和手续费分别为
+
+$$
+m_i^{\mathrm{buy}}(e)
+=\frac{K_{i,k}}{X_{i,k}-e}-Y_{i,k}
+=\frac{Y_{i,k}e}{X_{i,k}-e},
+\qquad
+F_i^{\mathrm{buy}}=\tau m_i^{\mathrm{buy}}(e).
+$$
+
+相对于交易前池价格的无手续费滑点为
+
+$$
+\frac{\bar p_i^{\mathrm{buy}}-p_{i,k}}{p_{i,k}}
+=\frac{e}{X_{i,k}-e},
+\qquad
+\bar p_i^{\mathrm{buy}}=\frac{m_i^{\mathrm{buy}}(e)}{e}.
+$$
+
+对于相同交易量，更深的有效储备可以降低滑点，但报价仍需满足真实储备、价格上限和供能约束。
+
+**卖出报价。** 卖家向本地池提交能源 $q$ 时，
+
+$$
+m_i^{\mathrm{sell}}(q)
+=Y_{i,k}-\frac{K_{i,k}}{X_{i,k}+q}
+=\frac{Y_{i,k}q}{X_{i,k}+q},
+\qquad
+F_i^{\mathrm{sell}}=\tau m_i^{\mathrm{sell}}(q).
+$$
+
+卖家的实际净收入为 $m_i^{\mathrm{sell}}-F_i^{\mathrm{sell}}$。系统保存该承诺的原始数量、金额与手续费，以便在最终结算时按比例退回未执行部分。
+
+**储备更新。** 按照公式 (20)、(24)：
+
+$$
+\begin{aligned}
+\text{买入：}\quad E_{i,k+1}^{r}&=E_{i,k}^{r}-e,&
+M_{i,k+1}^{r}&=M_{i,k}^{r}+m_i^{\mathrm{buy}}+F_i^{\mathrm{buy}},\\
+\text{卖出：}\quad E_{i,k+1}^{r}&=E_{i,k}^{r}+q,&
+M_{i,k+1}^{r}&=M_{i,k}^{r}-m_i^{\mathrm{sell}}+F_i^{\mathrm{sell}}.
+\end{aligned}
+$$
+
+手续费留存在真实货币储备中，所以交易后的有效乘积会增加。代码按当前储备重新计算 $K_{i,k}$，不会把初始化时的 $L_i^2$ 错误地当作所有含手续费交易之后仍不变的量。
+
+**跨区域优化。** 买家实际需要从某一卖家承诺中取出的能源，以及对应总付款为
+
+$$
+e_{bs}=d_b+\ell_{bs},
+\qquad
+C_{bs}=m_{i(s)}^{\mathrm{buy}}(e_{bs})+F_{i(s)}^{\mathrm{buy}}(e_{bs}).
+$$
+
+依据公式 (31)–(32)，系统选择总付款最小的可行卖家：
+
+$$
+\begin{aligned}
+s^\star\in\arg\min_{s\in\mathcal S_b}\quad &C_{bs}\\
+\mathrm{s.t.}\quad
+&e_{bs}\le q_s^{\mathrm{rem}},\\
+&\mathbf F_{\min}^{p}\le\mathbf F^{p}-\mathbf S_f\Delta\mathbf P_{bs}\le\mathbf F_{\max}^{p},\\
+&\mathbf V_{\min}\le\mathbf V+\mathbf S_v\Delta\mathbf P_{bs}\le\mathbf V_{\max}.
+\end{aligned}
+$$
+
+灵敏度矩阵和功率变化的符号采用论文定义。实际实现还要求池内储备充足、交易后池价格处于区间内，且买家的含手续费及损耗总付款不超过其当地零售电价和限价：
+
+$$
+C_{bs}\le d_b\min\left(p_{\mathrm{home}(b)}^{\mathrm{up}},p_b^{\mathrm{limit}}\right).
+$$
+
+**单笔订单不拆分。** 每个买单选择一个卖家和一个池；多个较小卖家的剩余量不会被拼接为一个 EMAD 买单。当前代码枚举候选卖家，不冒充论文附录中的对偶次梯度求解器。没有完整可行匹配时，需求进入未成交及电网兜底统计。
+
+### 物理模型与损耗账户
+
+论文公式 (25)–(29) 使用辅助变量计算潮流和电压，其核心固定点关系为
+
+$$
+\mathbf V
+=\mathbf V_{\mathrm{ref}}
+-\mathbf H_v\left(\mathbf r\odot\mathbf A_f(\mathbf P\oslash\mathbf V)\right)
+-\mathbf H_v\left(\mathbf x\odot\mathbf A_f(\mathbf Q\oslash\mathbf V)\right).
+$$
+
+其中，$\mathbf A_f$ 表示节点需求到馈线的映射，$\mathbf H_v$ 表示馈线到节点的路径关系，$\mathbf r,\mathbf x$ 分别为电阻和电抗，$\odot,\oslash$ 表示逐元素乘除。电压同时出现在等式两侧，因此需要迭代计算及明确的收敛条件，不能把一次线性计算等同于完成交流潮流求解。
+
+代码提供独立 OC-PF 函数供调用者传入径向网络矩阵。市场默认后端采用 DC PTDF 与增量电阻损耗近似，没有复现完整网状 AC 潮流；默认电压也是标称值，除非另行提供电压灵敏度。此处明确区分论文模型与当前代码边界。
+
+交付完成后，净需求计入买家，损耗则按公式 (21) 单独进入零账户：
+
+$$
+E_{\mathrm{zero}}^{k+1}=E_{\mathrm{zero}}^k+\ell_{bs}.
+$$
+
+### 第三阶段：未成交承诺退回与 LP 结算
+
+对原始承诺为 $q_s$ 的卖家，设最终售出量为 $q_s^{\mathrm{sold}}$，则
+
+$$
+r_s=q_s-q_s^{\mathrm{sold}},
+\qquad
+\theta_s=\frac{r_s}{q_s}.
+$$
+
+按照公式 (35)，卖家收回 $r_s$ 能源，退回相同比例的原始货币收入，同时收回相同比例的手续费：
+
+$$
+E_s^{\mathrm{return}}=r_s,\qquad
+M_s^{\mathrm{return}}=\theta_sM_s^{\mathrm{sell}},\qquad
+F_s^{\mathrm{return}}=\theta_sF_s^{\mathrm{sell}}.
+$$
+
+这一过程使用提交承诺时记录的金额，而不是按最终池价格重新交易。完成退回后的可分配资产为
+
+$$
+\begin{aligned}
+E_i^{\mathrm{dist}}&=E_i^{r,\mathrm{end}}-\sum_sE_s^{\mathrm{return}},\\
+M_i^{\mathrm{dist}}&=M_i^{r,\mathrm{end}}+\sum_s\left(M_s^{\mathrm{return}}-F_s^{\mathrm{return}}\right).
+\end{aligned}
+$$
+
+再依据 LP 份额分配：
+
+$$
+E_{il}^{\mathrm{left}}=c_{il}E_i^{\mathrm{dist}},
+\qquad
+M_{il}^{\mathrm{left}}=c_{il}M_i^{\mathrm{dist}}.
+$$
+
+虚拟储备不参与分配，手续费已经包含在真实货币中，不能再重复支付。池在结算后关闭，下一个时隙重新初始化。
+
+### 经济指标与实现对应关系
+
+论文从买家、卖家和 LP 的外部选择机会成本出发定义效用。卖家效用需扣除上网机会成本、手续费和罚项；LP 效用比较最终真实资产与初始投入。当前 runner 的买家效用采用“净交付能源对应的零售支出减去实际总付款”的口径，完整复现需进一步与论文公式 (40) 中的含损耗能源记号对齐。
+
+| 操作 | 关键输入／输出 | 代码位置 |
+|---|---|---|
+| 初始化 | 电价边界、LP 投入、平衡价格、虚拟储备 | <code>emad/pool.py</code> |
+| 卖家提交 | 原始承诺、剩余能源、金额与手续费 | <code>emad/market.py</code> |
+| 买家匹配 | 总付款、供能约束、线路和电压约束 | <code>emad/market.py</code>、<code>common/grid.py</code> |
+| 潮流计算接口 | 径向网络矩阵、固定点电压计算 | <code>common/ocpf.py</code> |
+| 结算 | 未成交退回、LP 剩余资产分配 | <code>ConcentratedPool.finalize</code> |
+| 实验统计 | 能源量、效用、集中度与价格记录 | <code>common/metrics.py</code> |
+| 原图对应代码 | 六张实验图、22 个子图的数据处理与绘图 | <code>experiments/figures/</code> |
+
+上述流程说明金融储备与物理交付如何相互约束。真实部署还需要计量认证、预言机、签名和结算合约；这些服务不包含在当前 Python 研究实现中。
 
 ## 六种方法与独立文件夹
 
