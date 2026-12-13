@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the EMAD manuscript and the relevant baseline studies."
+message: "Use this record to cite the research software; cite the EMAD manuscript and the original baseline publications separately when discussing their methods."
 type: software
 title: "EMAD: Cross-Regional Energy Markets with Automated Market Makers"
 version: 0.1.0
@@ -15,4 +15,4 @@ authors:
   - family-names: Xu
     given-names: Jiahua
 repository-code: "https://github.com/whd2002/EMAD-Energy-Market"
-abstract: "New research implementation of an author-supplied EMAD preprint, with explicitly documented baseline adaptations and synthetic experiments."
+abstract: "Manuscript-based research software for concentrated-liquidity energy pricing, atomic cross-regional matching, and end-of-slot settlement, accompanied by five documented baseline adaptations and source-only implementations of experimental Figures 5-10."
