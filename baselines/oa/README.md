@@ -1,5 +1,7 @@
 # One AMM (OA)
 
+This document explains the single-pool comparison, common tariff interval, liquidity aggregation, and distinction from verified author code.
+
 ## Reference
 
 K.C. and Verma, Decentralized local electricity market model using Automated Market Maker, Applied Energy 2023.
