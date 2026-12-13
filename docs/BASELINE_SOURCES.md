@@ -1,5 +1,7 @@
 # Baseline literature and code search
 
+This document identifies the five baseline publications and explains which DOI and repository-search evidence supports each source attribution.
+
 Search performed during repository preparation on 2026-12-13 (user-local date). Sources: the supplied manuscript's references [13], [45]-[48], Crossref DOI metadata, and GitHub repository search.
 
 ## Verified bibliographic matches
