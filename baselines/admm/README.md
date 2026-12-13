@@ -1,5 +1,7 @@
 # Alternating Direction Method of Multipliers (ADMM)
 
+This document explains convex consensus dispatch and distinguishes it from the cited unbalanced three-phase AC design problem.
+
 ## Reference
 
 Steven, Klymenko, and Short, Distributed energy system design including unbalanced AC power flow for large LV networks with ADMM, Applied Energy 2027.
