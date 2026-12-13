@@ -59,61 +59,61 @@ EMAD 的核心在于把金融层面的流动性与物理层面的能源交付联
 
 有效储备、当前乘积与池价格满足：
 
-$$
+```math
 \begin{aligned}
 X_{i,k}&=E_{i,k}^{r}+E_i^{v},&
 Y_{i,k}&=M_{i,k}^{r}+M_i^{v},\\
 K_{i,k}&=X_{i,k}Y_{i,k},&
 p_{i,k}&=\frac{Y_{i,k}}{X_{i,k}}.
 \end{aligned}
-$$
+```
 
 依据论文公式 (9)–(10)，虚拟储备为
 
-$$
+```math
 E_i^{v}=\frac{L_i}{\sqrt{p_i^{\mathrm{up}}}},
 \qquad
 M_i^{v}=L_i\sqrt{p_i^{\mathrm{lo}}},
 \qquad
 K_{i,0}=L_i^2.
-$$
+```
 
 初始无手续费曲线上，价格 $p$ 对应的真实储备为
 
-$$
+```math
 E_i^{r}(p)=L_i\left(\frac{1}{\sqrt p}-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}\right),
 \qquad
 M_i^{r}(p)=L_i\left(\sqrt p-\sqrt{p_i^{\mathrm{lo}}}\right).
-$$
+```
 
 因此，价格达到上界时真实能源储备耗尽，达到下界时真实货币储备耗尽。真实储备是否充足与虚拟储备大小是两回事；大虚拟储备不能替代真实供能。
 
 为了让池在价格上涨、下降两个方向上可释放和吸收的能源量相同，初始平衡价格满足
 
-$$
+```math
 \frac{1}{\sqrt{p_i^{\mathrm{eq}}}}-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}
 =
 \frac{1}{\sqrt{p_i^{\mathrm{lo}}}}-\frac{1}{\sqrt{p_i^{\mathrm{eq}}}}.
-$$
+```
 
 由此得到公式 (13)：
 
-$$
+```math
 p_i^{\mathrm{eq}}
 =
 \frac{4p_i^{\mathrm{lo}}p_i^{\mathrm{up}}}
 {\left(\sqrt{p_i^{\mathrm{lo}}}+\sqrt{p_i^{\mathrm{up}}}\right)^2}.
-$$
+```
 
 给定 LP 投入的真实能源 $E_{i,0}^{r}$，可进一步确定
 
-$$
+```math
 L_i=
 \frac{E_{i,0}^{r}}
 {1/\sqrt{p_i^{\mathrm{eq}}}-1/\sqrt{p_i^{\mathrm{up}}}},
 \qquad
 M_{i,0}^{r}=L_i\left(\sqrt{p_i^{\mathrm{eq}}}-\sqrt{p_i^{\mathrm{lo}}}\right).
-$$
+```
 
 所有 LP 在同一初始价格下按比例加入流动性；若 LP $l$ 对应流动性贡献 $L_{il}$，其结算份额为 $c_{il}=L_{il}/\sum_j L_{ij}$。这将初始化存款比例与最终资产分配联系起来。
 
@@ -121,61 +121,61 @@ $$
 
 **买入报价。** 从池中取出能源 $e$ 时，买家支付的基础金额和手续费分别为
 
-$$
+```math
 m_i^{\mathrm{buy}}(e)
 =\frac{K_{i,k}}{X_{i,k}-e}-Y_{i,k}
 =\frac{Y_{i,k}e}{X_{i,k}-e},
 \qquad
 F_i^{\mathrm{buy}}=\tau m_i^{\mathrm{buy}}(e).
-$$
+```
 
 相对于交易前池价格的无手续费滑点为
 
-$$
+```math
 \frac{\bar p_i^{\mathrm{buy}}-p_{i,k}}{p_{i,k}}
 =\frac{e}{X_{i,k}-e},
 \qquad
 \bar p_i^{\mathrm{buy}}=\frac{m_i^{\mathrm{buy}}(e)}{e}.
-$$
+```
 
 对于相同交易量，更深的有效储备可以降低滑点，但报价仍需满足真实储备、价格上限和供能约束。
 
 **卖出报价。** 卖家向本地池提交能源 $q$ 时，
 
-$$
+```math
 m_i^{\mathrm{sell}}(q)
 =Y_{i,k}-\frac{K_{i,k}}{X_{i,k}+q}
 =\frac{Y_{i,k}q}{X_{i,k}+q},
 \qquad
 F_i^{\mathrm{sell}}=\tau m_i^{\mathrm{sell}}(q).
-$$
+```
 
 卖家的实际净收入为 $m_i^{\mathrm{sell}}-F_i^{\mathrm{sell}}$。系统保存该承诺的原始数量、金额与手续费，以便在最终结算时按比例退回未执行部分。
 
 **储备更新。** 按照公式 (20)、(24)：
 
-$$
+```math
 \begin{aligned}
 \text{买入：}\quad E_{i,k+1}^{r}&=E_{i,k}^{r}-e,&
 M_{i,k+1}^{r}&=M_{i,k}^{r}+m_i^{\mathrm{buy}}+F_i^{\mathrm{buy}},\\
 \text{卖出：}\quad E_{i,k+1}^{r}&=E_{i,k}^{r}+q,&
 M_{i,k+1}^{r}&=M_{i,k}^{r}-m_i^{\mathrm{sell}}+F_i^{\mathrm{sell}}.
 \end{aligned}
-$$
+```
 
 手续费留存在真实货币储备中，所以交易后的有效乘积会增加。代码按当前储备重新计算 $K_{i,k}$，不会把初始化时的 $L_i^2$ 错误地当作所有含手续费交易之后仍不变的量。
 
 **跨区域优化。** 买家实际需要从某一卖家承诺中取出的能源，以及对应总付款为
 
-$$
+```math
 e_{bs}=d_b+\ell_{bs},
 \qquad
 C_{bs}=m_{i(s)}^{\mathrm{buy}}(e_{bs})+F_{i(s)}^{\mathrm{buy}}(e_{bs}).
-$$
+```
 
 依据公式 (31)–(32)，系统选择总付款最小的可行卖家：
 
-$$
+```math
 \begin{aligned}
 s^\star\in\arg\min_{s\in\mathcal S_b}\quad &C_{bs}\\
 \mathrm{s.t.}\quad
@@ -183,13 +183,13 @@ s^\star\in\arg\min_{s\in\mathcal S_b}\quad &C_{bs}\\
 &\mathbf F_{\min}^{p}\le\mathbf F^{p}-\mathbf S_f\Delta\mathbf P_{bs}\le\mathbf F_{\max}^{p},\\
 &\mathbf V_{\min}\le\mathbf V+\mathbf S_v\Delta\mathbf P_{bs}\le\mathbf V_{\max}.
 \end{aligned}
-$$
+```
 
 灵敏度矩阵和功率变化的符号采用论文定义。实际实现还要求池内储备充足、交易后池价格处于区间内，且买家的含手续费及损耗总付款不超过其当地零售电价和限价：
 
-$$
+```math
 C_{bs}\le d_b\min\left(p_{\mathrm{home}(b)}^{\mathrm{up}},p_b^{\mathrm{limit}}\right).
-$$
+```
 
 **单笔订单不拆分。** 每个买单选择一个卖家和一个池；多个较小卖家的剩余量不会被拼接为一个 EMAD 买单。当前代码枚举候选卖家，不冒充论文附录中的对偶次梯度求解器。没有完整可行匹配时，需求进入未成交及电网兜底统计。
 
@@ -197,12 +197,12 @@ $$
 
 论文公式 (25)–(29) 使用辅助变量计算潮流和电压，其核心固定点关系为
 
-$$
+```math
 \mathbf V
 =\mathbf V_{\mathrm{ref}}
 -\mathbf H_v\left(\mathbf r\odot\mathbf A_f(\mathbf P\oslash\mathbf V)\right)
 -\mathbf H_v\left(\mathbf x\odot\mathbf A_f(\mathbf Q\oslash\mathbf V)\right).
-$$
+```
 
 其中，$\mathbf A_f$ 表示节点需求到馈线的映射，$\mathbf H_v$ 表示馈线到节点的路径关系，$\mathbf r,\mathbf x$ 分别为电阻和电抗，$\odot,\oslash$ 表示逐元素乘除。电压同时出现在等式两侧，因此需要迭代计算及明确的收敛条件，不能把一次线性计算等同于完成交流潮流求解。
 
@@ -210,44 +210,44 @@ $$
 
 交付完成后，净需求计入买家，损耗则按公式 (21) 单独进入零账户：
 
-$$
+```math
 E_{\mathrm{zero}}^{k+1}=E_{\mathrm{zero}}^k+\ell_{bs}.
-$$
+```
 
 ### 第三阶段：未成交承诺退回与 LP 结算
 
 对原始承诺为 $q_s$ 的卖家，设最终售出量为 $q_s^{\mathrm{sold}}$，则
 
-$$
+```math
 r_s=q_s-q_s^{\mathrm{sold}},
 \qquad
 \theta_s=\frac{r_s}{q_s}.
-$$
+```
 
 按照公式 (35)，卖家收回 $r_s$ 能源，退回相同比例的原始货币收入，同时收回相同比例的手续费：
 
-$$
+```math
 E_s^{\mathrm{return}}=r_s,\qquad
 M_s^{\mathrm{return}}=\theta_sM_s^{\mathrm{sell}},\qquad
 F_s^{\mathrm{return}}=\theta_sF_s^{\mathrm{sell}}.
-$$
+```
 
 这一过程使用提交承诺时记录的金额，而不是按最终池价格重新交易。完成退回后的可分配资产为
 
-$$
+```math
 \begin{aligned}
 E_i^{\mathrm{dist}}&=E_i^{r,\mathrm{end}}-\sum_sE_s^{\mathrm{return}},\\
 M_i^{\mathrm{dist}}&=M_i^{r,\mathrm{end}}+\sum_s\left(M_s^{\mathrm{return}}-F_s^{\mathrm{return}}\right).
 \end{aligned}
-$$
+```
 
 再依据 LP 份额分配：
 
-$$
+```math
 E_{il}^{\mathrm{left}}=c_{il}E_i^{\mathrm{dist}},
 \qquad
 M_{il}^{\mathrm{left}}=c_{il}M_i^{\mathrm{dist}}.
-$$
+```
 
 虚拟储备不参与分配，手续费已经包含在真实货币中，不能再重复支付。池在结算后关闭，下一个时隙重新初始化。
 
