@@ -1,5 +1,7 @@
 # Input measurements for manuscript Figures 5–10
 
+This directory defines the measurement tables and normalization references required by each paper-figure implementation, without populating missing experiment records.
+
 These CSV files intentionally contain headers only. They are schemas, not experimental results. The author supplies the original measurements before deciding whether to run any figure implementation. No script in this update was run or tested.
 
 ## Shared conventions
