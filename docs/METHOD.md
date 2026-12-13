@@ -1,5 +1,7 @@
 # Original manuscript scenario and method figures
 
+This document presents original Figures 1–4 in context and links the scenario, lifecycle, architecture, and information flow to the implementation.
+
 These images are crops from the supplied paper, including the original captions. They are not newly drawn or generated diagrams. The source page and crop rectangle are recorded in [provenance.json](assets/paper/provenance.json).
 
 ## Figure 1 — System preliminaries / 场景图
