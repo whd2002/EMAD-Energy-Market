@@ -1,30 +1,16 @@
 # One AMM (OA)
 
-This document explains the single-pool comparison, common tariff interval, liquidity aggregation, and distinction from verified author code.
+This directory defines a dedicated aggregation policy for one shared liquidity pool while retaining local participant constraints and physical seller locations.
 
-## Reference
+Source: K.C. and Verma, Applied Energy 2023, [DOI](https://doi.org/10.1016/j.apenergy.2023.120689). No official implementation was verified.
 
-K.C. and Verma, Decentralized local electricity market model using Automated Market Maker, Applied Energy 2023.
+`controller.py` defines `AggregationPolicy` and `SinglePoolMarket`. Regional price intervals are intersected by default; incompatible intervals raise an error. Explicit common lower/upper bounds are supported. Initial energy liquidity equals the sum of regional LP contributions, while money liquidity is derived from the common bounds and is not forced to equal the regional total.
 
-DOI: https://doi.org/10.1016/j.apenergy.2023.120689
+`market.py` accepts the shared EMAD configuration and an `aggregation` dictionary. The inherited engine supplies wallet transfers, seller escrow, atomic rollback, loss accounts, refunds, and LP distributions. The OA controller supplies the global-pool mapping and aggregation diagnostics.
 
-## Local implementation
+Sharing these accounting primitives keeps OA and EMAD comparable without duplicating their reserve equations. OA remains a manuscript-style single-pool adaptation, not a verified reproduction of the cited author's complete market.
 
-One shared concentrated pool, common tariff intersection, and the same total initial energy liquidity as regional EMAD pools.
+**Status:** expanded source is unexecuted and unvalidated.
 
-## Fidelity boundary
-
-This is the supplied manuscript's single-pool adaptation, not verified original author code. No common tariff intersection means no AMM trades.
-
-This is newly written code. The search did not establish an official author implementation for this exact reference. See [source search](../../docs/BASELINE_SOURCES.md) and [implementation status](../../docs/IMPLEMENTATION_STATUS.md).
-
-## Run
-
-From the repository root:
-
-```bash
-python -m experiments.run --methods OA --output results/runs/oa-demo
-```
-
-Each method receives an independent grid state and the same orders. CSV method labels identify local adapters, not author-verified implementations.
+[Algorithm and configuration guide](../../docs/ALGORITHM_IMPLEMENTATION.md#oa-one-pool-with-controlled-aggregation)
 
