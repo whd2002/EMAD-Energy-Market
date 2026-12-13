@@ -1,5 +1,7 @@
 # Data interface
 
+This document specifies the order, network, tariff, and unit conventions needed to prepare an input dataset for the shared market runner.
+
 ## Orders
 
 Required CSV columns:
