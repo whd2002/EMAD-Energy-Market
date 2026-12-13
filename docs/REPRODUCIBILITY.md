@@ -1,5 +1,7 @@
 # Reproducibility protocol
 
+This document distinguishes reported, measured, and unresolved evidence and records the data and methodological decisions required to reproduce the original study.
+
 ## Evidence levels
 
 - **Manuscript reported:** values transcribed from the supplied preprint, kept in `results/paper_reported/`.
