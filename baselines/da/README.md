@@ -1,5 +1,7 @@
 # Double Auction (DA)
 
+This document explains welfare allocation and local settlement choices, including the absence of the cited modified-VCG/MTR transfer mechanism.
+
 ## Reference
 
 Sim, Lee, and Yoon, Incentive-compatible double auction for Peer-to-Peer energy trading considering heterogeneous power losses and transaction costs, Applied Energy 2025.
