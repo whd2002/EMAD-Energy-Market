@@ -1,0 +1,4 @@
+{
+  "nodes": ["R0", "R1"],
+  "branches": [{"source": "R0", "target": "R1", "r_pu": 0.005, "x_pu": 0.1, "capacity_mw": 1250.0}]
+}

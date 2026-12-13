@@ -1,0 +1,5 @@
+order_id,user_id,slot,side,region,node,energy_mwh,limit_price,arrival
+sell-0,producer-0,0,sell,R0,R0,300,30,0
+sell-1,producer-1,0,sell,R1,R1,200,31,1
+buy-0,consumer-0,0,buy,R1,R1,100,100,2
+buy-1,consumer-1,0,buy,R0,R0,120,95,3

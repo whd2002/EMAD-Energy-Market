@@ -1,0 +1,71 @@
+{
+  "title": [
+    "Incentive-compatible double auction for Peer-to-Peer energy trading considering heterogeneous power losses and transaction costs"
+  ],
+  "DOI": "10.1016/j.apenergy.2024.124543",
+  "URL": "https://doi.org/10.1016/j.apenergy.2024.124543",
+  "link": [
+    {
+      "URL": "https://api.elsevier.com/content/article/PII:S0306261924019263?httpAccept=text/xml",
+      "content-type": "text/xml",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    },
+    {
+      "URL": "https://api.elsevier.com/content/article/PII:S0306261924019263?httpAccept=text/plain",
+      "content-type": "text/plain",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    }
+  ],
+  "published": {
+    "date-parts": [
+      [
+        2025,
+        1
+      ]
+    ]
+  },
+  "author": [
+    {
+      "ORCID": "https://orcid.org/0009-0002-6896-0799",
+      "authenticated-orcid": false,
+      "given": "Jisu",
+      "family": "Sim",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "ORCID": "https://orcid.org/0000-0002-9795-8199",
+      "authenticated-orcid": false,
+      "given": "Deok-Joo",
+      "family": "Lee",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Kiho",
+      "family": "Yoon",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ]
+}

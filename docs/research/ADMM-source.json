@@ -1,0 +1,71 @@
+{
+  "title": [
+    "Distributed energy system design including unbalanced AC power flow for large LV networks with ADMM"
+  ],
+  "DOI": "10.1016/j.apenergy.2026.128852",
+  "URL": "https://doi.org/10.1016/j.apenergy.2026.128852",
+  "link": [
+    {
+      "URL": "https://api.elsevier.com/content/article/PII:S0306261926015084?httpAccept=text/xml",
+      "content-type": "text/xml",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    },
+    {
+      "URL": "https://api.elsevier.com/content/article/PII:S0306261926015084?httpAccept=text/plain",
+      "content-type": "text/plain",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    }
+  ],
+  "published": {
+    "date-parts": [
+      [
+        2027,
+        1
+      ]
+    ]
+  },
+  "author": [
+    {
+      "given": "Robert",
+      "family": "Steven",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "ORCID": "https://orcid.org/0000-0003-0790-7054",
+      "authenticated-orcid": false,
+      "given": "Oleksiy V.",
+      "family": "Klymenko",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "ORCID": "https://orcid.org/0000-0002-9719-3368",
+      "authenticated-orcid": false,
+      "given": "Michael",
+      "family": "Short",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ]
+}

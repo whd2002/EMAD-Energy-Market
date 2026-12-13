@@ -1,0 +1,281 @@
+{
+  "indexed": {
+    "date-parts": [
+      [
+        2026,
+        10,
+        7
+      ]
+    ],
+    "date-time": "2026-10-07T17:06:00Z",
+    "timestamp": 1791392760817,
+    "version": "4.3.3"
+  },
+  "reference-count": 9,
+  "publisher": "IEEE",
+  "license": [
+    {
+      "start": {
+        "date-parts": [
+          [
+            2019,
+            9,
+            1
+          ]
+        ],
+        "date-time": "2019-09-01T00:00:00Z",
+        "timestamp": 1567296000000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+    },
+    {
+      "start": {
+        "date-parts": [
+          [
+            2019,
+            9,
+            1
+          ]
+        ],
+        "date-time": "2019-09-01T00:00:00Z",
+        "timestamp": 1567296000000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-029"
+    },
+    {
+      "start": {
+        "date-parts": [
+          [
+            2019,
+            9,
+            1
+          ]
+        ],
+        "date-time": "2019-09-01T00:00:00Z",
+        "timestamp": 1567296000000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-037"
+    }
+  ],
+  "content-domain": {
+    "domain": [],
+    "crossmark-restriction": false
+  },
+  "published-print": {
+    "date-parts": [
+      [
+        2019,
+        9
+      ]
+    ]
+  },
+  "DOI": "10.1109/eem.2019.8916532",
+  "type": "proceedings-article",
+  "created": {
+    "date-parts": [
+      [
+        2019,
+        11,
+        29
+      ]
+    ],
+    "date-time": "2019-11-29T12:45:16Z",
+    "timestamp": 1575031516000
+  },
+  "page": "1-6",
+  "source": "Crossref",
+  "is-referenced-by-count": 4,
+  "title": [
+    "A Limit Order Book Based Unit Commitment of a Renewable Energy Unit Portfolio in the European Continuous Intraday Market"
+  ],
+  "prefix": "10.1109",
+  "author": [
+    {
+      "given": "Alexander",
+      "family": "Dreher",
+      "sequence": "first",
+      "affiliation": [
+        {
+          "name": "Fraunhofer Institute for Energy Economics and Energy System Technology (IEE),Kassel,Germany"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Sven",
+      "family": "Liebehentze",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Fraunhofer IEE,Kassel,Germany"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Manuel",
+      "family": "Wickert",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Fraunhofer IEE,Kassel,Germany"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Jonathan",
+      "family": "Schuett",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Fraunhofer IEE,Kassel,Germany"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ],
+  "member": "263",
+  "reference": [
+    {
+      "key": "ref4",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1016/j.egypro.2015.12.356"
+    },
+    {
+      "key": "ref3",
+      "article-title": "Intraday Redispatch",
+      "author": "meese",
+      "year": "2017",
+      "journal-title": "Optimal Scheduling of industrial processes at day-ahead and continuous intraday market International ETG Congress 2017"
+    },
+    {
+      "key": "ref6",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1016/j.apenergy.2016.12.008"
+    },
+    {
+      "key": "ref5",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1016/j.enconman.2009.11.001"
+    },
+    {
+      "key": "ref8",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1080/14697688.2013.803148"
+    },
+    {
+      "key": "ref7",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1109/EEM.2018.8469829"
+    },
+    {
+      "key": "ref2",
+      "year": "2019"
+    },
+    {
+      "key": "ref9",
+      "year": "2019",
+      "journal-title": "Operational Rules"
+    },
+    {
+      "key": "ref1",
+      "doi-asserted-by": "publisher",
+      "DOI": "10.1016/j.rser.2019.109275"
+    }
+  ],
+  "event": {
+    "name": "2019 16th International Conference on the European Energy Market (EEM)",
+    "location": "Ljubljana, Slovenia",
+    "start": {
+      "date-parts": [
+        [
+          2019,
+          9,
+          18
+        ]
+      ]
+    },
+    "end": {
+      "date-parts": [
+        [
+          2019,
+          9,
+          20
+        ]
+      ]
+    }
+  },
+  "container-title": [
+    "2019 16th International Conference on the European Energy Market (EEM)"
+  ],
+  "link": [
+    {
+      "URL": "http://xplorestaging.ieee.org/ielx7/8907675/8916211/08916532.pdf?arnumber=8916532",
+      "content-type": "unspecified",
+      "content-version": "vor",
+      "intended-application": "similarity-checking"
+    }
+  ],
+  "deposited": {
+    "date-parts": [
+      [
+        2022,
+        7,
+        19
+      ]
+    ],
+    "date-time": "2022-07-19T20:18:49Z",
+    "timestamp": 1658261929000
+  },
+  "score": 65.59804,
+  "resource": {
+    "primary": {
+      "URL": "https://ieeexplore.ieee.org/document/8916532/"
+    }
+  },
+  "issued": {
+    "date-parts": [
+      [
+        2019,
+        9
+      ]
+    ]
+  },
+  "references-count": 9,
+  "URL": "https://doi.org/10.1109/eem.2019.8916532",
+  "published": {
+    "date-parts": [
+      [
+        2019,
+        9
+      ]
+    ]
+  }
+}

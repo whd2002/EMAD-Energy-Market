@@ -1,0 +1,59 @@
+{
+  "title": [
+    "Decentralized local electricity market model using Automated Market Maker"
+  ],
+  "DOI": "10.1016/j.apenergy.2023.120689",
+  "URL": "https://doi.org/10.1016/j.apenergy.2023.120689",
+  "link": [
+    {
+      "URL": "https://api.elsevier.com/content/article/PII:S0306261923000533?httpAccept=text/xml",
+      "content-type": "text/xml",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    },
+    {
+      "URL": "https://api.elsevier.com/content/article/PII:S0306261923000533?httpAccept=text/plain",
+      "content-type": "text/plain",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+    }
+  ],
+  "published": {
+    "date-parts": [
+      [
+        2023,
+        3
+      ]
+    ]
+  },
+  "author": [
+    {
+      "ORCID": "https://orcid.org/0000-0001-8313-5418",
+      "authenticated-orcid": false,
+      "given": "Bevin",
+      "family": "K.C.",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "ORCID": "https://orcid.org/0000-0002-1573-8994",
+      "authenticated-orcid": false,
+      "given": "Ashu",
+      "family": "Verma",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ]
+}

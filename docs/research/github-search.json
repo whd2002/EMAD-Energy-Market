@@ -1,0 +1,77 @@
+[
+  {
+    "baseline": "ODB",
+    "query": "\"limit order book\" \"energy\"",
+    "url": "https://api.github.com/search/repositories?q=%22limit%20order%20book%22%20%22energy%22",
+    "total_count": 1,
+    "repositories": [
+      {
+        "url": "https://github.com/marcocambi/energy-lob-hawkes",
+        "description": "High-frequency market microstructure research: Limit Order Book (LOB) modeling using self-exciting Hawkes processes in energy markets."
+      }
+    ]
+  },
+  {
+    "baseline": "OA",
+    "query": "\"automated market maker\" \"energy\"",
+    "url": "https://api.github.com/search/repositories?q=%22automated%20market%20maker%22%20%22energy%22",
+    "total_count": 3,
+    "repositories": [
+      {
+        "url": "https://github.com/OmkarPatolee/Blockchain-and-Crypto-Peer-and-Peer-Trading",
+        "description": "Peer to peer energy automated Market maker"
+      },
+      {
+        "url": "https://github.com/MJZ-31/EnergyAMM",
+        "description": "A Solidity Dapp for decentralized energy trading via an AMM (Automated Market Maker)."
+      },
+      {
+        "url": "https://github.com/INTELLIGENT-UoC/ammba_uoc",
+        "description": "Automated Market Maker for Batch Auctions \u2014 P2P energy market on the Energy Web Chain"
+      }
+    ]
+  },
+  {
+    "baseline": "DPN",
+    "query": "\"Paudel\" \"energy trading\"",
+    "url": "https://api.github.com/search/repositories?q=%22Paudel%22%20%22energy%20trading%22",
+    "total_count": 0,
+    "repositories": []
+  },
+  {
+    "baseline": "DA",
+    "query": "\"double auction\" \"heterogeneous\"",
+    "url": "https://api.github.com/search/repositories?q=%22double%20auction%22%20%22heterogeneous%22",
+    "total_count": 4,
+    "repositories": [
+      {
+        "url": "https://github.com/MrKaiWu/Heterogeneous-Agent-Model",
+        "description": "An agent-based simulation of the double auction stock market, featured with a limit order book"
+      },
+      {
+        "url": "https://github.com/yberediafe/agent-based-llm-market",
+        "description": "double-auction financial market with heterogeneous agents, plug-in stochastic fundamental processes, and reinforcement-learning agents that learn wealth-maximising strategies"
+      },
+      {
+        "url": "https://github.com/exiort/MASFinancialMarketLaboratory",
+        "description": "A controlled, multi-agent financial market laboratory to simulate continuous double auction dynamics and analyze how heterogeneous trading behaviors shape market stability and liquidity."
+      },
+      {
+        "url": "https://github.com/TjarkAI/market-ecology-simulator",
+        "description": "Agent-based equity market: several hundred heterogeneous traders in a continuous double auction, with no price equation anywhere. Validated against six stylized facts of real returns; four hold, two fail, and the failures are explained. Live 3D town view, no build step."
+      }
+    ]
+  },
+  {
+    "baseline": "ADMM",
+    "query": "\"ADMM\" \"unbalanced\"",
+    "url": "https://api.github.com/search/repositories?q=%22ADMM%22%20%22unbalanced%22",
+    "total_count": 1,
+    "repositories": [
+      {
+        "url": "https://github.com/Poker-Pan/ADMM-TRBF-SUOT",
+        "description": "Solving Unbalanced Optimal Transport on Point Cloud by Tangent Radial Basis Function Method"
+      }
+    ]
+  }
+]

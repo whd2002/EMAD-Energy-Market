@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emad-energy-market"
+version = "0.1.0"
+description = "Research implementation of cross-regional AMM energy markets with five baseline adapters"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.11", "pandas>=2.0", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+network = ["pypsa>=0.30"]
+
+[project.scripts]
+emad = "experiments.run:main"
+
+[tool.setuptools.packages.find]
+include = ["common*", "emad*", "baselines*", "experiments*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

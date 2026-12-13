@@ -1,0 +1,29 @@
+{
+  "created_utc": "2026-12-13T04:40:01.064600+00:00",
+  "seed": 42,
+  "input_sha256": "4f44545bc65e2b8142518636ea525097d25d783bc963e9864bdae2a62d5c6bfc",
+  "data_provenance": {
+    "kind": "synthetic",
+    "scenario": "normal",
+    "not_pypsa_eur": true
+  },
+  "paper_reproduction": false,
+  "python": "3.12.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "methods": [
+    "EMAD",
+    "ODB",
+    "OA",
+    "DPN",
+    "DA",
+    "ADMM"
+  ],
+  "energy_unit": "MWh",
+  "price_unit": "currency/MWh",
+  "liquidity_per_region_mwh": 2000,
+  "grid_backend": "DC PTDF and incremental I2R; no AC feasibility certificate",
+  "voltage_model": "nominal voltage only unless an external sensitivity backend is supplied",
+  "completion_denominator": "delivered + unmet buyer demand + unsold seller supply",
+  "slot_hours": 1.0,
+  "fee_rate": 0.003
+}
