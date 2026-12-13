@@ -1,10 +1,12 @@
+"""Network consensus dispatch with separately declared bilateral settlement."""
+
 import numpy as np
-from common.bilateral import execute_pair, feasible_quantity
-from common.types import MarketResult
+from common.allocation import AllocationModel, allocate_trade_payments
+from .consensus import solve_consensus
 
 
 def solve_dispatch(orders, rho=1.0, curvature=0.05, tolerance=1e-5, max_iterations=3000):
-    if rho <= 0 or curvature <= 0:
+    if rho <= 0 or curvature <= 0 or tolerance <= 0 or max_iterations < 1:
         raise ValueError('rho and curvature must be positive')
     linear = np.array([order.limit_price for order in orders])
     lower = np.array([-order.energy_mwh if order.side == 'buy' else 0 for order in orders])
@@ -29,28 +31,39 @@ def solve_dispatch(orders, rho=1.0, curvature=0.05, tolerance=1e-5, max_iteratio
                    'primal_residual': primal, 'dual_residual': dual_residual, 'residual_history': history}
 
 
-def clear(orders, grid, tariffs, **options):
-    dispatch, diagnostics = solve_dispatch(orders)
-    result = MarketResult('ADMM', diagnostics=diagnostics)
-    planned = {order.order_id: abs(float(value)) for order, value in zip(orders, dispatch)}
-    remaining = {order.order_id: order.energy_mwh for order in orders}
-    buyers = sorted((order for order in orders if order.side == 'buy'), key=lambda item: -item.limit_price)
-    sellers = sorted((order for order in orders if order.side == 'sell'), key=lambda item: item.limit_price)
-    for buyer in buyers:
-        for seller in sellers:
-            maximum = min(planned[buyer.order_id], planned[seller.order_id])
-            quantity = feasible_quantity(buyer, seller, maximum, grid, remaining)
-            if quantity < 1e-7:
-                continue
-            quote = grid.quote(seller.node, buyer.node, quantity)
-            factor = quote.injected_mwh / quantity
-            upper = min(buyer.limit_price, tariffs[buyer.region][1]) / factor
-            lower = max(seller.limit_price, tariffs[seller.region][0])
-            if lower > upper:
-                continue
-            price = (lower + upper) / 2
-            if execute_pair(buyer, seller, quantity, price * factor, price, grid, remaining, tariffs, result):
-                planned[buyer.order_id] = max(0.0, planned[buyer.order_id] - quantity)
-                planned[seller.order_id] = max(0.0, planned[seller.order_id] - quote.injected_mwh)
-    diagnostics['fidelity'] = 'convex_consensus_dispatch_NOT_three_phase_AC_design'
+
+def clear(orders, grid, tariffs, rho=1.0, curvature=0.05, tolerance=1e-5,
+          relative_tolerance=1e-4, max_iterations=3000, relaxation=1.0,
+          adaptive_rho=True, allow_inexact=False, network_fee=0.0, **options):
+    model = AllocationModel(orders, grid, tariffs, network_fee)
+
+    def allocate(current):
+        allocation, diagnostics = solve_consensus(current, rho, curvature, tolerance,
+            relative_tolerance, max_iterations, relaxation, adaptive_rho)
+        if not diagnostics['converged'] and not allow_inexact:
+            raise RuntimeError('ADMM did not converge; no physical trades were committed')
+        return allocation, diagnostics
+
+    allocation, quotes, trial, diagnostics = model.reconcile(allocate)
+    bills, receipts = {}, {}
+    for edge, quantity, quote in zip(model.edges, allocation, quotes):
+        if quote is None:
+            continue
+        buyer = orders[edge.buyer_index]
+        seller = orders[edge.seller_index]
+        floor = max(seller.limit_price, tariffs[seller.region][0])
+        ceiling = (min(buyer.limit_price, tariffs[buyer.region][1]) * quantity -
+                   network_fee * quantity) / quote.injected_mwh
+        if ceiling < floor - 1e-7:
+            raise RuntimeError('Reconciled allocation has no individually rational linear-price interval')
+        price = (floor + ceiling) / 2
+        receipt = price * quote.injected_mwh
+        receipts[seller.user_id] = receipts.get(seller.user_id, 0.0) + receipt
+        bills[buyer.user_id] = bills.get(buyer.user_id, 0.0) + receipt + network_fee * quantity
+    result = allocate_trade_payments(model, allocation, quotes, bills, receipts, 'ADMM')
+    result.diagnostics = {**diagnostics,
+        'settlement': 'midpoint_linear_bid_ask_NOT_ADMM_dual_price',
+        'fidelity': 'network_consensus_dispatch_NOT_three_phase_AC_investment_design',
+        'quadratic_utility_individual_rationality_claimed': False}
+    model.commit_trial(trial)
     return result
