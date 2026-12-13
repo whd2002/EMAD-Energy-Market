@@ -1,15 +1,21 @@
-# Shared market and physical-model interfaces
+# Shared market, accounting and network infrastructure
 
-This directory defines the data contracts, accounting metrics, input adapters, and physical screening functions shared by EMAD and its comparison methods.
+This directory provides data contracts, conserved transfer records, constrained allocation and selectable physical backends.
 
 | Module | Responsibility |
 |---|---|
-| `types.py` | Order, trade, and market-result records |
-| `data.py` | File-based input loading and explicitly labeled synthetic examples |
-| `grid.py` | Signed DC PTDF screening, optional voltage sensitivities, and approximate loss accounting |
-| `ocpf.py` | Standalone fixed-point OC-PF calculation for supplied radial-network matrices |
-| `bilateral.py` | Shared bilateral allocation and feasible-quantity helpers |
-| `metrics.py` | Energy accounting, utilities, supplier HHI, prices, and fee totals |
+| `types.py` | Order, trade and market-result records |
+| `data.py` | Input loading, labeled synthetic cases and grid backend selection |
+| `ledger.py` | Explicit balances, asset transfers, transaction rollback and hash-chained journal |
+| `allocation.py` | Trading graph, joint resource/network LP, projection and physical reconciliation |
+| `grid.py` | Signed DC PTDF, optional voltage sensitivities and incremental resistive losses |
+| `ocpf.py` | Manuscript-style fixed-point OC-PF equations |
+| `radial_grid.py` | Radial matrix construction and connected OC-PF transaction screening |
+| `three_phase.py` | Unbalanced radial sweep with coupled phase impedance, voltage/current limits |
+| `bilateral.py` | Bilateral execution and feasible-quantity helpers |
+| `metrics.py` | Energy accounting, utilities, HHI, prices and fees |
 
-The default market backend is approximate and does not certify full AC feasibility. Units and external data requirements are documented in [DATA.md](../docs/DATA.md).
+The default backend is `dc`. Radial backends require compatible directed tree inputs. Local linear allocation and nonlinear physical replay are separate stages. These models are not real-grid operating certificates.
+
+All expanded modules are source-only and unvalidated. [Algorithm/model details](../docs/ALGORITHM_IMPLEMENTATION.md) · [Data contracts](../docs/DATA.md)
 

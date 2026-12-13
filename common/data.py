@@ -56,5 +56,13 @@ def load_case(directory):
     return orders, network['nodes'], network['branches'], tariffs
 
 
-def build_grid(nodes, branches):
-    return SensitivityGrid(nodes, branches)
+def build_grid(nodes, branches, backend='dc', **parameters):
+    if backend == 'dc':
+        return SensitivityGrid(nodes, branches, **parameters)
+    if backend == 'radial_ocpf':
+        from common.radial_grid import RadialOCPFGrid
+        return RadialOCPFGrid(nodes, branches, **parameters)
+    if backend == 'three_phase':
+        from common.three_phase import ThreePhaseGrid
+        return ThreePhaseGrid(nodes, branches, **parameters)
+    raise ValueError('Unknown physical-network backend')
