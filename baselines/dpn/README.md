@@ -1,5 +1,7 @@
 # Decentralized Price Negotiation (DPN)
 
+This document explains producer-price iteration, consumer demand allocation, convergence diagnostics, and reconstructed model elements.
+
 ## Reference
 
 Paudel et al., Peer-to-Peer Energy Trading in Smart Grid Considering Power Losses and Network Fees, IEEE TSG 2020.
