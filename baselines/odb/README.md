@@ -1,30 +1,24 @@
 # Order Book (ODB)
 
-This document explains price-time order-book matching, its cited portfolio-trading source, and the omitted unit-commitment features.
+This directory separates continuous market microstructure from generation-portfolio scheduling.
 
-## Reference
+Source: Dreher et al., EEM 2019, [DOI](https://doi.org/10.1109/EEM.2019.8916532). Bibliographic attribution is verified; an official source implementation was not identified.
 
-Dreher et al., A Limit Order Book Based Unit Commitment of a Renewable Energy Unit Portfolio in the European Continuous Intraday Market, EEM 2019.
+## Modules
 
-DOI: https://doi.org/10.1109/EEM.2019.8916532
+- `book.py`: price-time heaps, revision tracking, resting-price matching, partial fills, cancellation ownership, and amendment priority.
+- `commitment.py`: multi-period MILP with generation/on/start/stop decisions, availability, ramps, minimum durations, initial-state obligations and optional network rows.
+- `market.py`: event timeline and portfolio-to-order-book orchestration.
 
-## Local implementation
+GTC, IOC and FOK instructions are supported; an unfilled FOK attempt restores the order book, trades, and physical state. Reducing quantity at the same price preserves FIFO priority.
 
-Price-time priority and resting-order pricing with buyer-funded transmission losses.
+## Portfolio inputs
 
-## Fidelity boundary
+`GenerationUnit` supplies identity, region, node, minimum/maximum output, marginal and commitment costs, ramps, minimum durations, and initial state. `schedule_portfolio` also needs forecast prices and sale capacities per slot. Availability has shape units × slots. Optional network rows map unit generation to lower/upper limits per slot.
 
-The cited portfolio unit-commitment MILP is not implemented.
+`clear_portfolio` takes a grid factory and buyer orders. The default common runner does not supply portfolio data and therefore uses the order-book-only path. Minimum-duration obligations are truncated at the horizon end; generated offers do not guarantee full cost recovery after partial clearing.
 
-This is newly written code. The search did not establish an official author implementation for this exact reference. See [source search](../../docs/BASELINE_SOURCES.md) and [implementation status](../../docs/IMPLEMENTATION_STATUS.md).
+**Status:** source written only; no execution or verification. This is an independent model, not the original portfolio software.
 
-## Run
-
-From the repository root:
-
-```bash
-python -m experiments.run --methods ODB --output results/runs/odb-demo
-```
-
-Each method receives an independent grid state and the same orders. CSV method labels identify local adapters, not author-verified implementations.
+[Full algorithm guide](../../docs/ALGORITHM_IMPLEMENTATION.md#odb-order-book-and-portfolio-scheduling)
 
