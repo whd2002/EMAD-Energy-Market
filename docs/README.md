@@ -10,6 +10,7 @@ Original figure assets retain their plots and diagram labels, while the printed 
 | [experiments](experiments/README.md) | Match every original experimental figure and panel to its implementation and input requirements |
 | [BASELINE_SOURCES.md](BASELINE_SOURCES.md) | Record bibliographic matches and the limits of official-code discovery |
 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Distinguish implemented components from adaptations and missing capabilities |
+| [ALGORITHM_IMPLEMENTATION.md](ALGORITHM_IMPLEMENTATION.md) | Explain expanded solver equations, module responsibilities, configuration, settlement and fidelity boundaries |
 | [DATA.md](DATA.md) | Specify market input fields, physical units, and network preparation |
 | [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Define evidence categories, missing inputs, and the original-experiment replication protocol |
 | [VALIDATION.md](VALIDATION.md) | Preserve an explicitly historical test record without extending it to new code |

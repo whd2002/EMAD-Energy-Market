@@ -10,6 +10,8 @@ This document distinguishes reported, measured, and unresolved evidence and reco
 
 Never merge these categories into a single unlabeled results table.
 
+The current algorithm expansion is source-only: no project execution, tests, compilation, lint or result generation was performed. Earlier local records do not apply to the new engine, solvers or physical backends. The runner configuration is recorded in new manifests when a user elects to execute it.
+
 ## Inputs needed for the original experiment
 
 1. Exact PyPSA-Eur release/commit, workflow configuration, network file, and hourly snapshots for July 10-16, 2019.

@@ -44,7 +44,22 @@ The research question is whether access to interconnected regional liquidity poo
 - **A complete market lifecycle.** Initialization, trading, and finalization are separate stages. Unsold seller commitments and proportional fees are returned before remaining real assets are distributed to liquidity providers.
 - **Evaluation across multiple market designs.** The manuscript compares EMAD with order books, one AMM, decentralized negotiation, double auctions, and ADMM, and studies both scaling and regional supply-demand shocks.
 
-These are contributions described in the manuscript. This repository's tests establish accounting and algorithmic properties of the implementation; they do not independently establish every economic claim made in the paper.
+These are contributions described in the manuscript. The expanded source has not been executed or validated. Existing tests and historical records concern earlier code and do not establish correctness of the current implementation or the paper's economic claims.
+
+## Expanded algorithm implementation
+
+The source now separates market entry points from their accounting engines, optimization models, and settlement modules. A short `market.py` is an API boundary; the mechanism is implemented across the modules listed below.
+
+| Method | Main implementation | Added algorithmic detail |
+|---|---|---|
+| EMAD | `engine.py`, `routing.py`, `pool.py`, `counterfactual.py` | Stateful lifecycle, multiple LPs, wallet/escrow transfers, atomic rollback, physical loss accounting, selection traces, refunds and supplied-truth replay |
+| ODB | `book.py`, `commitment.py` | Heap-based price-time matching, amendments/cancellation, GTC/IOC/FOK, and multi-period unit-commitment MILP |
+| OA | `controller.py` | Explicit common-tariff and LP aggregation policies with preserved seller nodes |
+| DPN | `negotiation.py` | Constrained concave buyer responses, producer/network multipliers, complementarity diagnostics and feasible recovery |
+| DA | `payments.py` | Participant-removal welfare counterfactuals, Clarke-pivot payments, operator budgets and optional edge reduction |
+| ADMM | `consensus.py` | Participant proximal problems, joint network projection, over-relaxation, adaptive penalty and residual stopping |
+
+Shared modules provide a transfer ledger, loss-aware allocation, connected radial OC-PF, and unbalanced three-phase physical screening. The [algorithm guide](docs/ALGORITHM_IMPLEMENTATION.md) gives the objectives, equations, configuration, and exact model boundaries. [Example configuration](experiments/configs/expanded.json) contains parameters only. No new experiments, tests, or charts were produced.
 
 ## How EMAD works
 
@@ -252,7 +267,7 @@ C_{bs}\le d_b
 
 Seller acceptance similarly requires the net receipt per committed MWh to satisfy the local feed-in tariff and seller reservation price. Spot-price bounds and all-in transaction limits are different: fees and losses can make a delivery unattractive even when the pool spot price is within its interval.
 
-**Atomic execution.** One buy order selects one seller through one pool; it is not split among several commitments or DEXs, consistent with Section 7.1. The implemented matcher enumerates feasible candidates. It is not the appendix's dual-subgradient selection routine. If no candidate meets the complete demand, the order remains uncleared and contributes to the grid-fallback accounting.
+**Atomic execution.** One buy order selects one seller through one pool; it is not split among several commitments or DEXs, consistent with Section 7.1. The default matcher enumerates feasible candidates. Optional projected Lagrangian routing records multiplier updates while retaining an enumerated feasible incumbent; it is not claimed as the exact Appendix D implementation. If no candidate meets the complete demand, the order remains uncleared and contributes to grid-fallback accounting. Wallets, escrow, commitments, reserves and physical state participate in transaction rollback.
 
 ### Physical delivery and loss accounting
 
@@ -375,7 +390,7 @@ The manuscript's shortfall term, Equation (42), is
 [z]^+=\max(z,0).
 ```
 
-$A_s$ is declared supply, $B_s$ is deliverable supply, and $\eta_i$ is a tolerance. The current helper is a reduced case without this tolerance, and the benchmark does not include observed-truth acquisition or counterfactual replay. A penalty helper is not an implementation or validation of the entire incentive-compatibility analysis.
+$A_s$ is declared supply, $B_s$ is deliverable supply, and $\eta_i$ is a tolerance. The shortfall helper includes this tolerance and requires a multiplier greater than one. The counterfactual module replays actual and caller-supplied truthful orders using fixed explicit endowments. Truth acquisition, authenticated metering and automatic penalty collection remain external; these functions do not validate the incentive-compatibility analysis.
 
 For buyer utility, the local runner uses avoided retail expenditure on **net delivered energy**:
 
@@ -437,15 +452,15 @@ EMAD/
 
 The cited studies were actively searched by title and author, with DOI metadata checked against Crossref and code candidates searched through GitHub. Search evidence and limits are documented in [BASELINE_SOURCES.md](docs/BASELINE_SOURCES.md). Similar repository names are not treated as proof of authorship. No downloaded third-party code is bundled here.
 
-| Method | Source cited by the manuscript | Runnable implementation | Important scope difference |
+| Method | Source cited by the manuscript | Implemented source (unvalidated) | Important scope difference |
 |---|---|---|---|
-| **ODB** | Dreher et al., EEM 2019, [10.1109/EEM.2019.8916532](https://doi.org/10.1109/EEM.2019.8916532) | Continuous limit order book; price-time priority; resting-price execution with buyer loss compensation | Does not reproduce portfolio unit-commitment MILP |
+| **ODB** | Dreher et al., EEM 2019, [10.1109/EEM.2019.8916532](https://doi.org/10.1109/EEM.2019.8916532) | Stateful limit order book and optional multi-period unit-commitment MILP | Independent portfolio model; separate portfolio API needs supplied unit data |
 | **OA** | K.C. and Verma, Applied Energy 2023, [10.1016/j.apenergy.2023.120689](https://doi.org/10.1016/j.apenergy.2023.120689) | A single concentrated-liquidity pool using the same accounting engine | Manuscript-style single-pool adaptation; not verified original author code |
-| **DPN** | Paudel et al., IEEE TSG 2020, [10.1109/TSG.2020.2997956](https://doi.org/10.1109/TSG.2020.2997956) | Projected producer-price updates and consumer demand allocation | Utility response and step schedule are explicit reconstruction choices |
-| **DA** | Sim, Lee, and Yoon, Applied Energy 2025, [10.1016/j.apenergy.2024.124543](https://doi.org/10.1016/j.apenergy.2024.124543) | Welfare LP, network screening, individually rational midpoint settlement | **Not** the published MTR/modified-VCG transfer rule; no truthfulness claim |
-| **ADMM** | Steven, Klymenko, and Short, Applied Energy 2027, [10.1016/j.apenergy.2026.128852](https://doi.org/10.1016/j.apenergy.2026.128852) | Convex local dispatch, consensus projection, primal/dual updates | **Not** unbalanced three-phase AC design or spatiotemporal network decomposition |
+| **DPN** | Paudel et al., IEEE TSG 2020, [10.1109/TSG.2020.2997956](https://doi.org/10.1109/TSG.2020.2997956) | Concave utility responses, supply/network dual prices and constrained recovery | Utility response and step schedule are explicit reconstruction choices |
+| **DA** | Sim, Lee, and Yoon, Applied Energy 2025, [10.1016/j.apenergy.2024.124543](https://doi.org/10.1016/j.apenergy.2024.124543) | Welfare LP, Clarke-pivot transfers, budget reports and optional edge reduction | **Not** the published MTR/modified-VCG rule; no pipeline truthfulness claim |
+| **ADMM** | Steven, Klymenko, and Short, Applied Energy 2027, [10.1016/j.apenergy.2026.128852](https://doi.org/10.1016/j.apenergy.2026.128852) | Participant proximal solves, network consensus and adaptive penalty | **Not** unbalanced three-phase AC investment design or spatiotemporal decomposition |
 
-For OA, total initial energy liquidity equals the sum of the regional pools' initial energy allocations. A common feasible tariff interval is obtained by intersecting regional intervals; an empty intersection produces no AMM trades. Equal total energy liquidity does not imply equal money liquidity when tariff bounds differ.
+For OA, total initial energy liquidity equals the sum of the regional pools' initial energy allocations. The default common interval intersects regional intervals; an empty intersection raises a configuration error. Explicit bounds are also supported. Equal total energy liquidity does not imply equal money liquidity when tariff bounds differ.
 
 ## Quick start
 
@@ -619,9 +634,9 @@ Figure-specific aggregation is documented alongside each experimental figure. En
 
 ## Testing and research quality
 
-The tests check equilibrium initialization, virtual-reserve separation, the fee-free invariant, fee growth, rejected-order atomicity, seller refunds, LP money conservation, tariff protection, resource limits, cross-regional execution, non-splitting of EMAD buy orders, thermal constraints, counterflows, supplied voltage sensitivities, OC-PF convergence, ADMM consensus, seeded generation, and output provenance.
+The retained test source covers earlier reserve, accounting, screening, dispatch and provenance interfaces. It has not been run or updated to establish coverage of the expanded algorithms.
 
-GitHub Actions is configured for manual dispatch only, with no automatic push or pull-request runs. Existing tests and historical records are retained, but the new figure-specific code has not been executed, tested, linted, or otherwise validated, as requested by the author. Earlier test results do not apply to the new modules.
+GitHub Actions is configured for manual dispatch only, with no automatic push or pull-request runs. The expanded EMAD engine, all five baselines, shared infrastructure and figure-specific code have not been executed, tested, compiled, linted or otherwise validated in this revision, as requested by the author. Historical results do not apply to these changes.
 
 ## Current scope and next research steps
 
