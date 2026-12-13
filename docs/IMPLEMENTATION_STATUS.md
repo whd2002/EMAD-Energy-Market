@@ -1,5 +1,7 @@
 # Implementation fidelity
 
+This document maps manuscript components to implemented modules and states the model reductions, adaptations, and external dependencies affecting scientific interpretation.
+
 This file is part of the scientific interface of the repository. The short method labels in CSV files identify local adapters, not verified reproductions of all cited papers.
 
 | Component | Implemented | Difference or unresolved dependency |
@@ -8,7 +10,7 @@ This file is part of the scientific interface of the repository. The short metho
 | EMAD swaps | Constant-product quotations with explicit retained money fees | Current product is recomputed after fees; no fixed-K assumption across fee-bearing trades |
 | EMAD matching | Atomic exact-delivery buy orders; local seller commitments; cross-region candidates | Exhaustive candidate enumeration instead of Appendix D dual subgradients |
 | EMAD finalization | Unsold energy return, proportional money/fee reversal, LP distributions | Aggregated LP by default; explicit shares supported by pool API |
-| EMAD penalties | Shortfall and counterfactual externality calculation functions | No measured truth data or counterfactual replay in benchmark; no simulated misreporting claim |
+| EMAD penalties | Reduced shortfall and counterfactual externality calculation functions | Shortfall helper omits manuscript tolerance; multiplier is configurable but defaults to 1 rather than the paper's condition greater than 1; no measured truth-data/counterfactual pipeline |
 | EMAD physical model | Signed DC PTDF, incremental resistive-loss estimate, optional voltage sensitivities | No nonlinear AC solution; loss injection not redispatched; nominal voltage in default demo |
 | OC-PF | Standalone fixed-point solver for Eqs. 25-30 | Caller supplies radial matrices; not connected to default meshed benchmark |
 | ODB | Price-time priority and resting quote | No unit commitment MILP, startup costs, ramp constraints, or portfolio scheduling |
