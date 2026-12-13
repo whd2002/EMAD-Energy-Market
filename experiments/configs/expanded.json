@@ -1,0 +1,46 @@
+{
+  "grid": {
+    "backend": "dc"
+  },
+  "methods": {
+    "EMAD": {
+      "routing": "dual",
+      "dual_iterations": 100,
+      "dual_step": 1,
+      "retry_buyers": false,
+      "include_ledger": true
+    },
+    "OA": {
+      "aggregation": {
+        "tariff_rule": "intersection",
+        "liquidity_rule": "equal_total_energy"
+      }
+    },
+    "ODB": {
+      "time_in_force": {},
+      "book_events": []
+    },
+    "DPN": {
+      "max_iterations": 1000,
+      "tolerance": 0.00001,
+      "curvature": 0.1,
+      "regularization": 0.01,
+      "step_size": 1,
+      "allow_inexact": true
+    },
+    "DA": {
+      "payment_rule": "vcg",
+      "network_fee": 0
+    },
+    "ADMM": {
+      "rho": 1,
+      "curvature": 0.05,
+      "max_iterations": 3000,
+      "tolerance": 0.00001,
+      "relative_tolerance": 0.0001,
+      "relaxation": 1,
+      "adaptive_rho": true,
+      "allow_inexact": false
+    }
+  }
+}

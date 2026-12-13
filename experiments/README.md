@@ -13,3 +13,11 @@ The execution and figure-generation commands are optional interfaces, not tasks 
 
 [Experimental figure documentation](../docs/experiments/README.md)
 
+## Solver configuration
+
+`run.py` accepts an optional `--config` JSON path. The `grid` object selects a backend and its constructor parameters; the `methods` object maps method labels to solver options. The runner records both objects in the provenance manifest. [expanded.json](configs/expanded.json) is a parameter example, not a measured or calibrated experiment.
+
+ODB portfolio commitment uses its separate multi-period `clear_portfolio` API and requires actual generation-unit data. Radial OC-PF and three-phase backends require compatible radial inputs and cannot be selected for an arbitrary meshed demo.
+
+The EMAD and baseline expansions are also unexecuted and unvalidated. No commands in this document were run for this revision. [Detailed equations and interfaces](../docs/ALGORITHM_IMPLEMENTATION.md)
+
