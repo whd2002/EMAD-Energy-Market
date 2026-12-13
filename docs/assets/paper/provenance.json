@@ -1,0 +1,146 @@
+{
+  "source_filename": "Applied Energy 论文预印本.pdf",
+  "source_sha256": "6ce4802b468d535a7cf3cdcf11c93772e5b467ca4634fe4ea31b6668e8a42318",
+  "figures": [
+    {
+      "figure": 1,
+      "page": 5,
+      "title": "System preliminaries",
+      "file": "figure-01.png",
+      "crop_points": [
+        48,
+        50,
+        292,
+        265
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 2,
+      "page": 6,
+      "title": "Time flow of market operation",
+      "file": "figure-02.png",
+      "crop_points": [
+        48,
+        50,
+        292,
+        223
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 3,
+      "page": 7,
+      "title": "System design",
+      "file": "figure-03.png",
+      "crop_points": [
+        48,
+        53,
+        547,
+        295
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 4,
+      "page": 8,
+      "title": "Information flow",
+      "file": "figure-04.png",
+      "crop_points": [
+        48,
+        50,
+        547,
+        302
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 5,
+      "page": 16,
+      "title": "Market performance of EMAD, DPN, ODB and OA",
+      "file": "figure-05.png",
+      "crop_points": [
+        48,
+        51,
+        547,
+        197
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 6,
+      "page": 16,
+      "title": "DA, ADMM, order completion and runtime",
+      "file": "figure-06.png",
+      "crop_points": [
+        48,
+        205,
+        547,
+        353
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 7,
+      "page": 17,
+      "title": "User scaling, utilities, HHI and price",
+      "file": "figure-07.png",
+      "crop_points": [
+        48,
+        50,
+        547,
+        185
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 8,
+      "page": 17,
+      "title": "Price manipulation and supply-demand response",
+      "file": "figure-08.png",
+      "crop_points": [
+        48,
+        193,
+        547,
+        327
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 9,
+      "page": 18,
+      "title": "Regional stress performance",
+      "file": "figure-09.png",
+      "crop_points": [
+        48,
+        50,
+        547,
+        187
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    },
+    {
+      "figure": 10,
+      "page": 18,
+      "title": "Regional stress price dynamics",
+      "file": "figure-10.png",
+      "crop_points": [
+        48,
+        190,
+        547,
+        331
+      ],
+      "source": "original manuscript PDF crop; no redrawing",
+      "pixels_per_pdf_point": 4
+    }
+  ]
+}

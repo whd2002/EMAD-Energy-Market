@@ -4,6 +4,16 @@
 
 作者：Hengdi Wang、Yebo Feng、Konglin Zhu、Lin Zhang、Jiahua Xu。
 
+![论文图 1：原始场景图](docs/assets/paper/figure-01.png)
+
+**论文原始场景图。** 直接从论文第 5 页提取，展示区域 DEX、流动性池、能源用户和链上／链下关系，没有重新绘制。
+
+![论文图 3：原始方法图](docs/assets/paper/figure-03.png)
+
+**论文原始方法图。** 初始化、交易和结算三个阶段对应方法实现。[查看完整方法图 1–4](docs/METHOD.md)。
+
+> **本轮只写代码，不执行或验证。** 已删除此前自行生成的结果图和 Mermaid 示意图。页面只展示论文原图。新增图 5–10 的逐图实现，覆盖 22 个子图；没有运行实验、绘图脚本、测试或代码验证。自动 CI 已改为手动触发，提交不会自动运行实验。
+
 [English research overview](README.md) · [实现范围](docs/IMPLEMENTATION_STATUS.md) · [基线检索](docs/BASELINE_SOURCES.md) · [复现说明](docs/REPRODUCIBILITY.md)
 
 > 本项目根据作者提供的论文重新编写。它包含可运行的 EMAD 研究实现、五个独立目录中的基线适配实现、统一实验框架、测试和详细文档。原始数据与原始实验代码未随论文提供，因此不能宣称已经复现论文全部实验。尤其是 DA 的改进 VCG/MTR 支付规则和 ADMM 的三相不平衡交流网络设计模型，目前并未完整实现；具体差异在首页和各基线目录中明确列出。
@@ -79,6 +89,17 @@ EMAD 的核心在于把金融层面的流动性与物理层面的能源交付联
 
 ## 论文报告结果
 
+所有实验原图均放在对应文档中，并附有独立代码：
+
+| 论文图 | 原图与实验说明 | 实现代码 |
+|---|---|---|
+| 图 5(a–d) | [四种方法的成交分布](docs/experiments/figure05.md) | [figure05.py](experiments/figures/figure05.py) |
+| 图 6(a–d) | [DA/ADMM、完成率和运行时间](docs/experiments/figure06.md) | [figure06.py](experiments/figures/figure06.py) |
+| 图 7(a–d) | [用户规模、效用、HHI 和价格](docs/experiments/figure07.md) | [figure07.py](experiments/figures/figure07.py) |
+| 图 8(a–b) | [价格操纵成本和供需响应](docs/experiments/figure08.md) | [figure08.py](experiments/figures/figure08.py) |
+| 图 9(a–d) | [压力测试的效用和完成率](docs/experiments/figure09.md) | [figure09.py](experiments/figures/figure09.py) |
+| 图 10(a–d) | [压力测试的价格变化](docs/experiments/figure10.md) | [figure10.py](experiments/figures/figure10.py) |
+
 以下数值来自论文第 16 页图 6(c)，属于**论文报告值，而非本项目已经跑出的复现值**。
 
 | 方法 | 订单能源完成率 |
@@ -113,9 +134,7 @@ EMAD 相对最强基线增加 11 个百分点；若使用相对提升口径，�
 git clone https://github.com/whd2002/EMAD-Energy-Market.git
 cd EMAD-Energy-Market
 python -m pip install -e ".[test]"
-python -m pytest -q
 python -m experiments.run --users 48 --regions 4 --slots 4 --seed 42 --output results/runs/my-demo
-python -m experiments.plot results/runs/my-demo
 ```
 
 运行压力测试：
@@ -132,9 +151,11 @@ python -m experiments.run --data data/example --output results/runs/from-files
 
 每个已完成的输出目录都会保护已有结果，重复运行请换一个目录。项目记录输入哈希、参数、种子、运行环境、逐时隙指标、逐笔交易及收敛诊断。
 
-## 本地验证与结果边界
+## 逐图代码与结果边界
 
-`results/demo/` 保存实际执行得到的合成数据结果。此处不强制 EMAD 优于其他方法，实际排名会受到订单是否可拆分、顺序处理或批量处理、网络近似和参数选择的影响。测试验证会计守恒、拒单不修改状态、价格边界、能源资源限制、线路容量、算法收敛和输入可追溯性。
+`experiments/figures/figure05.py` 至 `figure10.py` 按照原论文对应图的全部子图编写数据处理和绘图逻辑，包括热力图、分组柱状图、折线图、箱线图、断轴和局部放大。输入数据格式及空表头模板位于 `data/paper_figures/`。原始数据缺失时不会自动生成模拟数值或反推不存在的实验样本。
+
+以上命令仅作为未来手动使用的说明，本轮没有执行。此前运行过的合成数据数值文件保留为历史记录，自行生成的图已经删除。新逐图代码未经执行、测试或验证，之前的测试记录不代表本轮新增代码经过验证。
 
 要完成论文级复现，仍需原始数据、明确的网络参数与评估口径，并补齐原始基线的完整算法。当前版本适合检查论文公式、开发实验数据管线和继续扩展研究，不适合直接宣称所有原文结论已被独立验证。
 
@@ -142,4 +163,4 @@ python -m experiments.run --data data/example --output results/runs/from-files
 
 论文文件标注为提交给 Elsevier 的预印本。本项目不擅自声称论文已被接收或给 EMAD 添加不存在的 DOI。完整引文见 `references.bib` 与 `CITATION.cff`。
 
-没有替作者擅自选择开源许可证；仓库可见性不等同于开源授权。原始论文 PDF、账号密码和任何私密数据均未放入项目。
+没有替作者擅自选择开源许可证；仓库可见性不等同于开源授权。按作者要求加入原论文图的裁剪件，完整论文 PDF、账号密码和任何私密数据未放入项目。

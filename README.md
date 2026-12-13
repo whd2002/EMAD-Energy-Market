@@ -10,13 +10,19 @@ Hengdi Wang · Yebo Feng · Konglin Zhu · Lin Zhang · Jiahua Xu
 
 Beijing University of Posts and Telecommunications · Nanyang Technological University · University College London
 
-[![Tests](https://github.com/whd2002/EMAD-Energy-Market/actions/workflows/tests.yml/badge.svg)](https://github.com/whd2002/EMAD-Energy-Market/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
-![Status](https://img.shields.io/badge/status-research%20implementation-1d8a99)
-
 [Quick start](#quick-start) · [Method](#how-emad-works) · [Experiments](#experimental-design-in-the-manuscript) · [Results](#results-reported-in-the-manuscript) · [Baselines](#five-baselines-and-their-sources) · [中文说明](README.zh-CN.md)
 
 </div>
+
+![Figure 1. Original manuscript system scenario](docs/assets/paper/figure-01.png)
+
+**Figure 1 — the paper's original scenario diagram.** Regional AMM-based DEXs connect energy users, liquidity pools, physical energy delivery, and token settlement. This image is cropped directly from page 5 of the supplied manuscript; it is not a newly drawn diagram.
+
+![Figure 3. Original manuscript method design](docs/assets/paper/figure-03.png)
+
+**Figure 3 — the paper's original method diagram.** Initialization, transaction processing, and finalization form the three-stage market lifecycle. [View all original method figures](docs/METHOD.md).
+
+> **Current update: source code and manuscript figures only.** All displayed research figures come from the supplied PDF. Figure-specific implementations cover all 22 panels in Figures 5-10, but have not been run or tested. No experiments, replacement plots, or code validation were performed for this update. Automatic push/PR CI execution is disabled; the workflow is manual only. [Browse the experiment figures and corresponding code](docs/experiments/README.md).
 
 > **Implementation status.** This repository contains a newly written research implementation based on the supplied manuscript, together with five independently written baseline adapters. It is not the original experiment code. The runnable example uses synthetic data and an approximate network backend. Manuscript values are explicitly labeled **reported**, and are never presented as measurements produced by this code. In particular, the DA adapter does not implement the cited modified VCG/MTR mechanism, and the ADMM adapter does not implement the cited three-phase AC design problem. See the [fidelity matrix](docs/IMPLEMENTATION_STATUS.md) before using comparative results in a publication.
 
@@ -42,19 +48,7 @@ These are contributions described in the manuscript. This repository's tests est
 
 ## How EMAD works
 
-```mermaid
-flowchart LR
-    A[Hourly orders and regional tariffs] --> B[Initialize regional pools]
-    B --> C[Local seller energy commitments]
-    C --> D[Buyer request]
-    D --> E[Evaluate eligible sellers across pools]
-    E --> F[Network feasibility and delivery losses]
-    F --> G[Minimum feasible buyer payment]
-    G --> H[Atomic reserve and trade accounting]
-    H --> I[Loss-token account]
-    H --> J[Return unsold commitments]
-    J --> K[Distribute remaining assets to LPs]
-```
+The original Figures 1-4 are collected in [METHOD.md](docs/METHOD.md), including the system scenario, time flow, method design, and participant information flow. The description below follows the manuscript's three stages.
 
 ### 1. Initialization and concentrated liquidity
 
@@ -109,14 +103,17 @@ EMAD/
 │   ├── da/                    # Double Auction adaptation
 │   └── admm/                  # Consensus ADMM adaptation
 ├── common/                    # Data contracts, grid models, metrics
-├── experiments/               # CLI, plotting, and stress sweeps
+├── experiments/               # CLI and source-only experimental implementations
+│   └── figures/               # One implementation for each of Figures 5-10
 ├── configs/paper.json         # Manuscript settings and unresolved inputs
 ├── data/example/              # Small documented CSV/JSON input example
 ├── docs/                      # Implementation, provenance, reproducibility
+│   ├── assets/paper/          # Original manuscript Figures 1-10, not redrawn
+│   └── experiments/           # One documentation page per experimental figure
 ├── results/paper_reported/    # Transcribed manuscript numbers
 ├── results/demo/              # Actual local synthetic-run outputs
 ├── tests/                     # Accounting, feasibility, and solver tests
-└── .github/workflows/         # Automated checks
+└── .github/workflows/         # Manual-only checks; no push or PR execution
 ```
 
 ## Five baselines and their sources
@@ -155,13 +152,11 @@ Or on Linux/macOS:
 source .venv/bin/activate
 ```
 
-Install, test, and run all six methods:
+The following commands are documentation for optional future use. They were not run for this update. Install and, when requested, run all six methods:
 
 ```bash
 python -m pip install -e ".[test]"
-python -m pytest -q
 python -m experiments.run --users 48 --regions 4 --slots 4 --seed 42 --output results/runs/first-run
-python -m experiments.plot results/runs/first-run
 ```
 
 To run only EMAD:
@@ -199,6 +194,17 @@ The included code uses **MWh and currency/MWh** consistently. The paper's token 
 There are unresolved reproducibility details. For example, 512 users submitting one order per hour for 168 hours implies 86,016 orders, which differs from the reported 86,794 transactions. The precise transaction-counting convention, dataset snapshot, user-to-bus mapping, regional hourly tariffs, LP endowments, and random seeds are not included with the manuscript. These are recorded in [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) rather than silently filled with invented values.
 
 ## Results reported in the manuscript
+
+The **original experimental figures**, not newly generated replacements, are embedded in their corresponding documentation pages:
+
+| Figure | Original result and documentation | Source implementation |
+|---|---|---|
+| 5(a-d) | [EMAD/DPN/ODB/OA market performance](docs/experiments/figure05.md) | [figure05.py](experiments/figures/figure05.py) |
+| 6(a-d) | [DA/ADMM, completion, and matching runtime](docs/experiments/figure06.md) | [figure06.py](experiments/figures/figure06.py) |
+| 7(a-d) | [User scaling, utilities, HHI, and prices](docs/experiments/figure07.md) | [figure07.py](experiments/figures/figure07.py) |
+| 8(a-b) | [Manipulation costs and supply-demand response](docs/experiments/figure08.md) | [figure08.py](experiments/figures/figure08.py) |
+| 9(a-d) | [Stress-test utility and completion](docs/experiments/figure09.md) | [figure09.py](experiments/figures/figure09.py) |
+| 10(a-d) | [Stress-test price dynamics](docs/experiments/figure10.md) | [figure10.py](experiments/figures/figure10.py) |
 
 **The following values are transcribed from Figure 6 on page 16. They have not been reproduced by this repository.**
 
@@ -254,13 +260,13 @@ python -m experiments.sweep --users 48 --regions 4 --slots 4 --seeds 7 42 2026 -
 
 The sweep evaluates normal operation and all four stresses with the same selected seeds. A new output directory is required when repeating a completed sweep.
 
-## Actual runnable demonstration
+## Figure-by-figure source code
 
-The [included demo](results/demo/) is a local run of 48 participants, 4 regions, 4 slots, and seed 42. Its data are synthetic; network impedances, tariffs, LP liquidity, participant timing, and limit-price sampling are explicit demonstration choices. There is no built-in adjustment that forces EMAD to outperform the comparison methods.
+Each experimental figure has its own module in `experiments/figures/`, with the same panel types and method/scenario order as the manuscript: volume-price heatmaps, completion bars, matching-time bars, utility bars, HHI lines, price boxplots, broken-axis manipulation costs, supply-demand overlays, stress comparison bars, and time-series insets.
 
-![Actual synthetic benchmark](results/demo/benchmark.png)
+The scripts consume explicitly supplied CSV measurements and normalization references. They do not invent missing samples, infer confidence bands from a single run, or substitute the older synthetic demonstration for the author's experimental results. Empty header templates and the input specification are in [data/paper_figures/](data/paper_figures/README.md).
 
-Results can differ substantially from the manuscript, including the ranking of mechanisms. Atomic EMAD orders and partially fillable bilateral baseline orders are different allocation rules. Sequential methods and batch methods also see order timing differently. These factors are documented so that a reader can interpret a benchmark instead of treating every numerical difference as a scientific conclusion.
+No new figures have been rendered from these modules. The original manuscript images remain the documentation illustrations. The old generated benchmark image and the custom Mermaid diagram have been removed. Numerical files from the earlier synthetic demonstration remain only as historical artifacts, not as paper figure inputs.
 
 ## Bring your own data
 
@@ -291,15 +297,14 @@ Every completed run includes:
 | `metrics.csv` | One row per method and slot |
 | `trades.csv` | Individual allocations, payments, receipts, and physical energy quantities |
 | `diagnostics.json` | Convergence status, algorithm distinctions, pool finalization, and loss accounts |
-| `benchmark.png` | Generated comparison figure, after running the plotting command |
 
-The default chart uses arithmetic means of per-slot metrics. An energy-weighted aggregate completion rate must instead be calculated from summed numerator and denominator energies; the two statistics need not be equal.
+Figure-specific aggregation is documented alongside each experimental figure. Energy completion is calculated from summed numerator and denominator energies rather than an unweighted mean of slot percentages. The plotting modules require genuine per-match timings for Figure 6(d); whole-slot runtimes are not silently substituted.
 
 ## Testing and research quality
 
 The tests check equilibrium initialization, virtual-reserve separation, the fee-free invariant, fee growth, rejected-order atomicity, seller refunds, LP money conservation, tariff protection, resource limits, cross-regional execution, non-splitting of EMAD buy orders, thermal constraints, counterflows, supplied voltage sensitivities, OC-PF convergence, ADMM consensus, seeded generation, and output provenance.
 
-GitHub Actions runs the tests and a small six-method demonstration on Python 3.10 and 3.12. CI success establishes that the checked implementation behaves as expected on these tests; it does not certify real-grid safety or validate the manuscript's empirical results.
+GitHub Actions is configured for manual dispatch only, with no automatic push or pull-request runs. Existing tests and historical records are retained, but the new figure-specific code has not been executed, tested, linted, or otherwise validated, as requested by the author. Earlier test results do not apply to the new modules.
 
 ## Current scope and next research steps
 
@@ -323,6 +328,6 @@ Please also cite the original baseline studies when using their ideas. Bibliogra
 
 ## Rights and contributions
 
-This repository does not assign an open-source license on behalf of the authors. Until the owner adds a license, no broad reuse permission should be inferred from repository visibility. The supplied manuscript PDF is not redistributed. Third-party data and code retain their own terms.
+This repository does not assign an open-source license on behalf of the authors. Until the owner adds a license, no broad reuse permission should be inferred from repository visibility. Original manuscript figure crops are included at the author's request; the complete PDF is not redistributed. Figure provenance is recorded in `docs/assets/paper/provenance.json`. Third-party data and code retain their own terms.
 
 For contributions, include the precise equation or upstream source, the data and parameter assumptions, a runnable example, and meaningful validation. See [CONTRIBUTING.md](CONTRIBUTING.md).

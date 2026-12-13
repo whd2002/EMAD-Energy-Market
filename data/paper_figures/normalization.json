@@ -1,0 +1,19 @@
+{
+  "buyer_utility": null,
+  "seller_utility": null,
+  "hhi": null,
+  "price": null,
+  "manipulation_cost": null,
+  "edr_buyer_utility": null,
+  "edr_seller_utility": null,
+  "dl_buyer_utility": null,
+  "dl_seller_utility": null,
+  "gc_buyer_utility": null,
+  "gc_seller_utility": null,
+  "rca_buyer_utility": null,
+  "rca_seller_utility": null,
+  "edr_price": null,
+  "dl_price": null,
+  "gc_price": null,
+  "rca_price": null
+}
