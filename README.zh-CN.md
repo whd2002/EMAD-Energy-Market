@@ -380,4 +380,4 @@ python -m experiments.run --data data/example --output results/runs/from-files
 
 论文文件标注为提交给 Elsevier 的预印本。本项目不擅自声称论文已被接收或给 EMAD 添加不存在的 DOI。完整引文见 `references.bib` 与 `CITATION.cff`。
 
-没有替作者擅自选择开源许可证；仓库可见性不等同于开源授权。按作者要求加入原论文图的裁剪件，完整论文 PDF、账号密码和任何私密数据未放入项目。
+项目原创代码及配套仓库文档采用 [MIT 开源许可证](LICENSE)。论文原图不包含在软件的 MIT 授权范围内，仍保留原有版权；第三方论文、数据及其他单独授权材料遵循各自条款，详见 [NOTICE.md](NOTICE.md)。完整论文 PDF、账号密码和任何私密数据未放入项目。

@@ -645,6 +645,6 @@ Please also cite the original baseline studies when using their ideas. Bibliogra
 
 ## Rights and contributions
 
-This repository does not assign an open-source license on behalf of the authors. Until the owner adds a license, no broad reuse permission should be inferred from repository visibility. Original manuscript figure crops are included at the author's request; the complete PDF is not redistributed. Figure provenance is recorded in `docs/assets/paper/provenance.json`. Third-party data and code retain their own terms.
+The original software and repository documentation are open source under the [MIT License](LICENSE). Original manuscript figure images are excluded from the software license and retain their original rights; the complete PDF is not redistributed. Figure provenance is recorded in `docs/assets/paper/provenance.json`. Third-party publications, data, and separately licensed materials retain their own terms. See [NOTICE.md](NOTICE.md) for the licensing scope.
 
 For contributions, include the precise equation or upstream source, the data and parameter assumptions, a runnable example, and meaningful validation. See [CONTRIBUTING.md](CONTRIBUTING.md).

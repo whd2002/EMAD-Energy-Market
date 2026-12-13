@@ -8,4 +8,4 @@ The current author instruction is source-only: do not run experiments, plotting 
 
 For any result, include the input hash, seed, exact configuration, data license, and measurement scope. Update the implementation fidelity matrix when reducing or expanding model scope. Do not replace missing publication data with unlabeled synthetic values.
 
-Do not include credentials, raw private participant data, or manuscript PDFs without the necessary permission. The repository owner must choose the project license before an open-source license can be claimed.
+Original software and repository documentation are released under the MIT License. Keep third-party rights and the manuscript-figure exclusions in NOTICE.md intact. Do not include credentials, raw private participant data, or manuscript PDFs without the necessary permission.

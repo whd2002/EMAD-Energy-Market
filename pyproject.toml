@@ -7,6 +7,7 @@ name = "emad-energy-market"
 version = "0.1.0"
 description = "EMAD research package for regional AMM pricing, grid-aware matching, baseline comparisons, and manuscript-figure workflows"
 readme = "README.md"
+license = {file = "LICENSE"}
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.11", "pandas>=2.0", "matplotlib>=3.7"]
 

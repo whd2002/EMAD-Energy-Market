@@ -3,6 +3,7 @@ message: "Use this record to cite the research software; cite the EMAD manuscrip
 type: software
 title: "EMAD: Cross-Regional Energy Markets with Automated Market Makers"
 version: 0.1.0
+license: MIT
 authors:
   - family-names: Wang
     given-names: Hengdi
