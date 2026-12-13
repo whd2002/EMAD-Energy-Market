@@ -5,9 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "emad-energy-market"
 version = "0.1.0"
-description = "Research implementation of cross-regional AMM energy markets with five baseline adapters"
+description = "EMAD research package for regional AMM pricing, grid-aware matching, baseline comparisons, and manuscript-figure workflows"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.11", "pandas>=2.0", "matplotlib>=3.7"]
+
+[project.urls]
+Repository = "https://github.com/whd2002/EMAD-Energy-Market"
+Documentation = "https://github.com/whd2002/EMAD-Energy-Market/blob/main/docs/README.md"
+Issues = "https://github.com/whd2002/EMAD-Energy-Market/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
