@@ -14,17 +14,17 @@ Beijing University of Posts and Telecommunications · Nanyang Technological Univ
 
 </div>
 
-![Figure 1. Original manuscript system scenario](docs/assets/paper/figure-01.png)
+EMAD studies how regional electricity markets can share liquidity while preserving local price discovery and accounting for physical energy delivery. This repository connects the manuscript's mathematical mechanism, five comparison approaches, and figure-specific experimental documentation in a single research codebase.
 
-**Figure 1 — the paper's original scenario diagram.** Regional AMM-based DEXs connect energy users, liquidity pools, physical energy delivery, and token settlement. This image is cropped directly from page 5 of the supplied manuscript; it is not a newly drawn diagram.
+<p align="center">
+  <a href="docs/assets/paper/figure-01.png">
+    <img src="docs/assets/paper/figure-01.png" alt="Figure 1: regional energy markets, physical delivery, and token settlement" width="480">
+  </a>
+</p>
 
-![Figure 3. Original manuscript method design](docs/assets/paper/figure-03.png)
+**Figure 1. System scenario.** Each region maintains a local liquidity pool; eligible buyers access energy across regional DEXs. Physical delivery and token settlement are coordinated through the off-chain and on-chain layers. Select the image to view the original at full resolution.
 
-**Figure 3 — the paper's original method diagram.** Initialization, transaction processing, and finalization form the three-stage market lifecycle. [View all original method figures](docs/METHOD.md).
-
-> **Current update: source code and manuscript figures only.** All displayed research figures come from the supplied PDF. Figure-specific implementations cover all 22 panels in Figures 5-10, but have not been run or tested. No experiments, replacement plots, or code validation were performed for this update. Automatic push/PR CI execution is disabled; the workflow is manual only. [Browse the experiment figures and corresponding code](docs/experiments/README.md).
-
-> **Implementation status.** This repository contains a newly written research implementation based on the supplied manuscript, together with five independently written baseline adapters. It is not the original experiment code. The runnable example uses synthetic data and an approximate network backend. Manuscript values are explicitly labeled **reported**, and are never presented as measurements produced by this code. In particular, the DA adapter does not implement the cited modified VCG/MTR mechanism, and the ADMM adapter does not implement the cited three-phase AC design problem. See the [fidelity matrix](docs/IMPLEMENTATION_STATUS.md) before using comparative results in a publication.
+> **Research scope.** This is a manuscript-based research implementation with documented baseline adaptations, not the original experimental code. Paper figures and reported results are distinguished from local measurements. Figure-specific source has not been executed or validated; execution remains manual. See [implementation fidelity](docs/IMPLEMENTATION_STATUS.md) and [experimental figure documentation](docs/experiments/README.md).
 
 ## Research overview
 
@@ -48,43 +48,360 @@ These are contributions described in the manuscript. This repository's tests est
 
 ## How EMAD works
 
-The original Figures 1-4 are collected in [METHOD.md](docs/METHOD.md), including the system scenario, time flow, method design, and participant information flow. The description below follows the manuscript's three stages.
+<p align="center">
+  <a href="docs/assets/paper/figure-03.png">
+    <img src="docs/assets/paper/figure-03.png" alt="Figure 3: initialization, transactions, and finalization in EMAD" width="900">
+  </a>
+</p>
 
-### 1. Initialization and concentrated liquidity
+**Figure 3. Method architecture.** Each time slot comprises three windows: initialization establishes bounded regional liquidity; transactions coordinate pool pricing with physical delivery; finalization reverses unsold commitments and distributes residual assets. [Original method Figures 1–4](docs/METHOD.md).
 
-Let the regional feed-in and retail tariffs be $p_{lo}$ and $p_{up}$. The pool starts at the equilibrium price in Equation (13):
+### Mathematical setting and notation
 
-$$p_{eq}=\frac{4p_{lo}p_{up}}{(\sqrt{p_{lo}}+\sqrt{p_{up}})^2}.$$
+Let $\mathcal I$ denote the regional DEXs and $\mathcal U_i$ the participants associated with region $i$. A time slot lasts $\Delta t$. Tariffs and pool initialization may change between slots; the slot index is suppressed below when describing a single cycle. Sellers submit to their local pools, while buyers can consider eligible sellers across regions.
 
-For liquidity $L$, the virtual energy and money reserves follow Equation (10):
+| Symbol | Meaning | Convention |
+|---|---|---|
+| $p_i^{\mathrm{lo}},p_i^{\mathrm{up}}$ | Regional feed-in and retail tariffs | Currency/MWh; $0<p_i^{\mathrm{lo}}<p_i^{\mathrm{up}}$ |
+| $E_{i,k}^{r},M_{i,k}^{r}$ | Real energy and money reserves before transaction $k$ | Transferable assets |
+| $E_i^{v},M_i^{v}$ | Virtual energy and money reserves | Pricing offsets, excluded from payouts |
+| $X_{i,k},Y_{i,k}$ | Effective reserves: real plus virtual | AMM pricing state |
+| $L_i$ | Initial concentrated-liquidity parameter | Determines virtual offsets |
+| $K_{i,k}$ | Current effective-reserve product | Recomputed after retained fees |
+| $\tau$ | Money-denominated swap-fee rate | Manuscript setting: 0.003 |
+| $d_b$ | Buyer's requested net delivery | MWh |
+| $\ell_{bs}$ | Delivery loss for buyer $b$ and seller $s$ | MWh |
+| $e_{bs}=d_b+\ell_{bs}$ | Energy drawn from the selected commitment | MWh |
+| $q_s^{\mathrm{rem}}$ | Seller's remaining available commitment | MWh |
 
-$$E_{virt}=\frac{L}{\sqrt{p_{up}}},\qquad M_{virt}=L\sqrt{p_{lo}}.$$
+Energy and money are distinct assets. One E-token per kWh in the manuscript corresponds to 1,000 E-tokens per MWh in the numerical code. Virtual balances influence quotations but do not establish physical generation, transferable money, or an additional seller.
 
-Only real reserves can be transferred or distributed. Virtual reserves shape the pricing curve and are removed from the settlement calculation. The initial invariant is
+### Stage 1 — Bounded liquidity initialization
 
-$$K=(E_{real}+E_{virt})(M_{real}+M_{virt})=L^2.$$
+**Effective reserves and price formation.** Following manuscript Equations (9)–(10), define
 
-`emad/pool.py` implements these relations, proportional initialization-stage liquidity additions, buy and sell quotations, reserve updates, and finalization. Swap fees are denominated in money and remain in real reserves, following the account updates in Equations (20) and (24). Consequently, the invariant grows when fees are retained. The implementation recomputes the current invariant for each quotation rather than incorrectly keeping the fee-free initial product constant forever.
+$$
+\begin{aligned}
+X_{i,k}&=E_{i,k}^{r}+E_i^{v},&
+Y_{i,k}&=M_{i,k}^{r}+M_i^{v},\\
+K_{i,k}&=X_{i,k}Y_{i,k},&
+p_{i,k}&=\frac{Y_{i,k}}{X_{i,k}}.
+\end{aligned}
+$$
 
-### 2. Sell commitments and atomic buy orders
+The initial concentrated-liquidity state satisfies
 
-Sellers submit commitments to their own regional pool and receive money according to the current pricing curve. Each commitment preserves its original quote and fee so that an unexecuted portion can be refunded consistently at the end of the slot.
+$$
+E_i^{v}=\frac{L_i}{\sqrt{p_i^{\mathrm{up}}}},
+\qquad
+M_i^{v}=L_i\sqrt{p_i^{\mathrm{lo}}},
+\qquad
+K_{i,0}=L_i^2.
+$$
 
-A buyer requests an exact delivered quantity. The matcher checks each eligible seller's remaining commitment, determines the extra energy needed for transmission losses, obtains the corresponding pool quote, and checks the buyer's local tariff and limit price. The least expensive feasible candidate is selected. Rejected quotes do not mutate pool or network state.
+For the fee-free curve at a feasible price $p$, real reserves can be written as
 
-**EMAD orders are atomic.** A single buy order is not split across several sellers or liquidity pools. This follows the limitation stated in Section 7.1. The implementation enumerates candidates directly; it does not claim to implement the appendix's dual-subgradient selection routine or to reproduce its reported timing.
+$$
+E_i^{r}(p)
+=L_i\left(\frac{1}{\sqrt p}-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}\right),
+\qquad
+M_i^{r}(p)
+=L_i\left(\sqrt p-\sqrt{p_i^{\mathrm{lo}}}\right).
+$$
 
-### 3. Grid screening and energy losses
+At the upper endpoint, real energy is exhausted; at the lower endpoint, real money is exhausted. These expressions describe the initial fee-free liquidity geometry. During trading, nonnegative real balances and post-swap tariff bounds are enforced separately, including the effect of fees.
 
-The default runnable backend builds a signed DC power-transfer distribution factor matrix. It checks all branch flows, including loop flows on meshed networks, and estimates the incremental resistive loss of a transaction. Energy tokens representing nonnegative delivery losses are recorded separately from delivered energy.
+**Symmetric initialization.** Equation (13) chooses the price so the pool can release and absorb the same quantity of energy before reaching either endpoint:
 
-This backend is an approximation: reactive power is omitted, nominal voltages are used unless external voltage sensitivities are supplied, and loss compensation is accounted for financially rather than solved as a full AC redispatch. Passing this screen is **not** an AC-feasibility certificate. `common/ocpf.py` separately implements the manuscript's fixed-point equations for caller-supplied radial feeder/path matrices and reports nonconvergence explicitly. It is tested against an analytically solvable one-branch case; it is not automatically substituted for a meshed European transmission network.
+$$
+\frac{1}{\sqrt{p_i^{\mathrm{eq}}}}
+-\frac{1}{\sqrt{p_i^{\mathrm{up}}}}
+=
+\frac{1}{\sqrt{p_i^{\mathrm{lo}}}}
+-\frac{1}{\sqrt{p_i^{\mathrm{eq}}}}.
+$$
 
-### 4. Finalization and liquidity-provider accounting
+Solving this condition gives
 
-At the end of the slot, the unsold fraction of each seller commitment is returned. The seller returns the proportional gross money receipt and receives the corresponding fee refund, following Equation (35). The remaining **real** energy and money reserves are then distributed according to LP shares. Fees are included in money distributions and are not paid a second time.
+$$
+p_i^{\mathrm{eq}}
+=
+\frac{4p_i^{\mathrm{lo}}p_i^{\mathrm{up}}}
+{\left(\sqrt{p_i^{\mathrm{lo}}}+\sqrt{p_i^{\mathrm{up}}}\right)^2}.
+$$
 
-The pool is closed after finalization. It cannot accept additional swaps or be finalized twice. The benchmark initializes a new pool set for each slot, consistent with the manuscript's hourly lifecycle.
+For an initial real-energy allocation $E_{i,0}^{r}$,
+
+$$
+L_i=
+\frac{E_{i,0}^{r}}
+{1/\sqrt{p_i^{\mathrm{eq}}}-1/\sqrt{p_i^{\mathrm{up}}}},
+\qquad
+M_{i,0}^{r}
+=L_i\left(\sqrt{p_i^{\mathrm{eq}}}-\sqrt{p_i^{\mathrm{lo}}}\right).
+$$
+
+**LP contributions.** An LP adding energy $e_{il}$ at the equilibrium price contributes liquidity $L_{il}$ and money $m_{il}$:
+
+$$
+L_{il}=
+\frac{e_{il}}
+{1/\sqrt{p_i^{\mathrm{eq}}}-1/\sqrt{p_i^{\mathrm{up}}}},
+\qquad
+m_{il}=L_{il}\left(\sqrt{p_i^{\mathrm{eq}}}-\sqrt{p_i^{\mathrm{lo}}}\right),
+\qquad
+c_{il}=\frac{L_{il}}{\sum_j L_{ij}}.
+$$
+
+This relationship connects the proportional deposit rule in Equations (14)–(16) with the LP shares in Equations (36)–(38). <code>ConcentratedPool.add_liquidity</code> supports initialization-stage additions at equilibrium. Finalization accepts explicit LP shares; the runner uses an aggregate LP by default.
+
+### Stage 2 — Prices, orders, and cross-regional matching
+
+**Exact-output buying.** If $e$ units of energy are drawn from a pool, the gross money quote and fee are
+
+$$
+m_i^{\mathrm{buy}}(e)
+=\frac{K_{i,k}}{X_{i,k}-e}-Y_{i,k}
+=\frac{Y_{i,k}e}{X_{i,k}-e},
+\qquad
+F_i^{\mathrm{buy}}=\tau m_i^{\mathrm{buy}}(e).
+$$
+
+The denominator must be positive, real energy must cover the withdrawal, and the resulting price must remain admissible. The fee-free average execution price and relative slippage are
+
+$$
+\bar p_i^{\mathrm{buy}}=\frac{m_i^{\mathrm{buy}}(e)}{e},
+\qquad
+\frac{\bar p_i^{\mathrm{buy}}-p_{i,k}}{p_{i,k}}
+=\frac{e}{X_{i,k}-e}.
+$$
+
+A larger effective reserve reduces slippage for the same transaction size. It does not remove the need for a physical seller, sufficient real reserves, or an admissible transmission allocation.
+
+**Local sell commitments.** A seller submitting energy $q$ obtains
+
+$$
+m_i^{\mathrm{sell}}(q)
+=Y_{i,k}-\frac{K_{i,k}}{X_{i,k}+q}
+=\frac{Y_{i,k}q}{X_{i,k}+q},
+\qquad
+F_i^{\mathrm{sell}}=\tau m_i^{\mathrm{sell}}(q).
+$$
+
+The net receipt is $m_i^{\mathrm{sell}}-F_i^{\mathrm{sell}}$. The original committed quantity, gross quote, and fee are retained for proportional reversal at finalization. Sellers submit to their own regional pool; cross-regional access is exercised through buyer matching.
+
+**Reserve updates.** The balance rules in Equations (20) and (24) are
+
+$$
+\begin{aligned}
+\text{Buy:}\quad E_{i,k+1}^{r}
+&=E_{i,k}^{r}-e,&
+M_{i,k+1}^{r}
+&=M_{i,k}^{r}+m_i^{\mathrm{buy}}+F_i^{\mathrm{buy}},\\
+\text{Sell:}\quad E_{i,k+1}^{r}
+&=E_{i,k}^{r}+q,&
+M_{i,k+1}^{r}
+&=M_{i,k}^{r}-m_i^{\mathrm{sell}}+F_i^{\mathrm{sell}}.
+\end{aligned}
+$$
+
+Retained fees increase the effective product:
+
+$$
+K_{i,k+1}^{\mathrm{buy}}
+=K_{i,k}+(X_{i,k}-e)F_i^{\mathrm{buy}},
+\qquad
+K_{i,k+1}^{\mathrm{sell}}
+=K_{i,k}+(X_{i,k}+q)F_i^{\mathrm{sell}}.
+$$
+
+The next quote uses this current product. The initial identity $K_{i,0}=L_i^2$ is not imposed unchanged after fee-bearing trades.
+
+**Buyer optimization.** For buyer $b$ and candidate seller $s$ in pool $i(s)$,
+
+$$
+e_{bs}=d_b+\ell_{bs},
+\qquad
+C_{bs}
+=m_{i(s)}^{\mathrm{buy}}(e_{bs})
++F_{i(s)}^{\mathrm{buy}}(e_{bs}).
+$$
+
+The seller-selection problem in Equations (31)–(32) is
+
+$$
+\begin{aligned}
+s^\star\in\arg\min_{s\in\mathcal S_b}\quad &C_{bs}\\
+\text{subject to}\quad
+&e_{bs}\le q_s^{\mathrm{rem}},\\
+&\mathbf F_{\min}^{p}
+\le\mathbf F^{p}-\mathbf S_f\Delta\mathbf P_{bs}
+\le\mathbf F_{\max}^{p},\\
+&\mathbf V_{\min}
+\le\mathbf V+\mathbf S_v\Delta\mathbf P_{bs}
+\le\mathbf V_{\max}.
+\end{aligned}
+$$
+
+Here $\mathcal S_b$ contains eligible, already-submitted commitments. The signs of $\mathbf S_f,\mathbf S_v$ and $\Delta\mathbf P_{bs}$ follow the manuscript's injection/withdrawal convention. The repository additionally checks real pool balances, post-swap spot prices, and the buyer's all-in acceptance condition:
+
+$$
+C_{bs}\le d_b
+\min\left(p_{\mathrm{home}(b)}^{\mathrm{up}},p_b^{\mathrm{limit}}\right).
+$$
+
+Seller acceptance similarly requires the net receipt per committed MWh to satisfy the local feed-in tariff and seller reservation price. Spot-price bounds and all-in transaction limits are different: fees and losses can make a delivery unattractive even when the pool spot price is within its interval.
+
+**Atomic execution.** One buy order selects one seller through one pool; it is not split among several commitments or DEXs, consistent with Section 7.1. The implemented matcher enumerates feasible candidates. It is not the appendix's dual-subgradient selection routine. If no candidate meets the complete demand, the order remains uncleared and contributes to the grid-fallback accounting.
+
+### Physical delivery and loss accounting
+
+The manuscript's auxiliary-variable power-flow model, Equations (25)–(29), takes the form
+
+$$
+\begin{aligned}
+\mathbf P^\ast&=\mathbf P\oslash\mathbf V,&
+\mathbf Q^\ast&=\mathbf Q\oslash\mathbf V,\\
+\mathbf F_p^\ast&=\mathbf A_f\mathbf P^\ast,&
+\mathbf F_q^\ast&=\mathbf A_f\mathbf Q^\ast,\\
+\mathbf V&=\mathbf V_{\mathrm{ref}}
+-\mathbf H_v\left(\mathbf r\odot\mathbf A_f(\mathbf P\oslash\mathbf V)\right)
+-\mathbf H_v\left(\mathbf x\odot\mathbf A_f(\mathbf Q\oslash\mathbf V)\right).
+\end{aligned}
+$$
+
+$\mathbf A_f$ maps node demand to feeder flows; $\mathbf H_v$ represents feeder-to-node paths; $\mathbf r,\mathbf x$ are resistance and reactance vectors. Elementwise multiplication and division are written as $\odot$ and $\oslash$. Voltage occurs on both sides, so the calculation requires a fixed-point iteration with an explicit convergence criterion. Physical flows are recovered using parent-node voltages.
+
+For a unit reference voltage, Equation (30) gives network loss as
+
+$$
+P_{\mathrm{loss}}
+=\sum_n P_n\left(\frac{1}{V_n}-1\right).
+$$
+
+The time interval connects the energy and power formulations: $e/\Delta t$ is average power for energy $e$ within the slot. Per-unit inputs must share a consistent base. Network-level losses also require a declared transaction-level allocation before being assigned to a buyer.
+
+| Component | Manuscript formulation | Current repository |
+|---|---|---|
+| Feeder flows and voltage | OC-PF auxiliary variables and fixed-point voltage equation | Standalone <code>common/ocpf.py</code> for caller-supplied radial matrices |
+| Default trade screening | Power and voltage limits during seller selection | Signed DC PTDF, branch capacities, optional voltage sensitivities |
+| Default delivery loss | Loss-aware transaction selection | Nonnegative incremental resistive-loss approximation |
+| Meshed-grid AC validation | Described in the original evaluation | Not reproduced by the default backend |
+
+The default DC backend omits reactive-power control, uses nominal voltage unless sensitivity data are supplied, and does not redispatch loss compensation through a full AC solution. Passing its screen is not an AC-feasibility certificate.
+
+For an accepted transaction, the buyer receives $d_b$, the commitment supplies $e_{bs}$, and the zero account records the loss, following Equation (21):
+
+$$
+E_{\mathrm{zero}}^{k+1}=E_{\mathrm{zero}}^{k}+\ell_{bs}.
+$$
+
+Loss energy is therefore distinguished from useful delivery instead of being recorded as additional buyer consumption.
+
+### Stage 3 — Commitment reversal and LP settlement
+
+Let seller $s$ have deposited $q_s$ and supplied $q_s^{\mathrm{sold}}$. For $q_s>0$,
+
+$$
+r_s=q_s-q_s^{\mathrm{sold}},
+\qquad
+\theta_s=\frac{r_s}{q_s}.
+$$
+
+Equation (35) reverses the unexecuted fraction at its original recorded quote and fee:
+
+$$
+E_s^{\mathrm{return}}=r_s,
+\qquad
+M_s^{\mathrm{return}}=\theta_sM_s^{\mathrm{sell}},
+\qquad
+F_s^{\mathrm{return}}=\theta_sF_s^{\mathrm{sell}}.
+$$
+
+The seller receives the remaining energy and proportional fee refund while returning the corresponding gross money receipt. This is the reversal of a commitment, not a new trade at the final pool price.
+
+The real assets available for LP distribution are
+
+$$
+\begin{aligned}
+E_i^{\mathrm{dist}}
+&=E_i^{r,\mathrm{end}}-\sum_{s\in\mathcal S_i}E_s^{\mathrm{return}},\\
+M_i^{\mathrm{dist}}
+&=M_i^{r,\mathrm{end}}
++\sum_{s\in\mathcal S_i}
+\left(M_s^{\mathrm{return}}-F_s^{\mathrm{return}}\right).
+\end{aligned}
+$$
+
+LP $l$ receives
+
+$$
+E_{il}^{\mathrm{left}}=c_{il}E_i^{\mathrm{dist}},
+\qquad
+M_{il}^{\mathrm{left}}=c_{il}M_i^{\mathrm{dist}},
+\qquad
+\sum_l c_{il}=1.
+$$
+
+Virtual reserves are excluded. Fees are already included in distributable money and must not create a second payout. Finalization closes the pool; the next slot starts with newly initialized reserves.
+
+### Economic objectives and reporting conventions
+
+The seller utility in Equation (39) measures net proceeds relative to the feed-in outside option, after refunds, fees, and penalties:
+
+$$
+\mathcal Q_s
+=\left(M_s^{\mathrm{sell}}-M_s^{\mathrm{return}}\right)
+-p_{\mathrm{home}(s)}^{\mathrm{lo}}\left(q_s-E_s^{\mathrm{return}}\right)
+-\left(F_s^{\mathrm{sell}}-F_s^{\mathrm{return}}\right)
+-\phi_s-\varphi_s.
+$$
+
+Equation (41) values an LP's final assets against its original contribution:
+
+$$
+\mathcal Q_{il}^{\mathrm{LP}}
+=\left(p_i^{\mathrm{lo}}E_{il}^{\mathrm{left}}+M_{il}^{\mathrm{left}}\right)
+-\left(p_i^{\mathrm{lo}}e_{il}+m_{il}\right).
+$$
+
+The manuscript's shortfall term, Equation (42), is
+
+$$
+\phi_s=\alpha p_i^{\mathrm{up}}
+\left[A_s-B_s-\eta_i\right]^+,
+\qquad
+\alpha>1,\qquad
+[z]^+=\max(z,0).
+$$
+
+$A_s$ is declared supply, $B_s$ is deliverable supply, and $\eta_i$ is a tolerance. The current helper is a reduced case without this tolerance, and the benchmark does not include observed-truth acquisition or counterfactual replay. A penalty helper is not an implementation or validation of the entire incentive-compatibility analysis.
+
+For buyer utility, the local runner uses avoided retail expenditure on **net delivered energy**:
+
+$$
+\mathcal Q_b^{\mathrm{runner}}
+=\sum_{j\in\mathcal T_b}
+\left(p_{\mathrm{home}(b)}^{\mathrm{up}}d_{b,j}-C_{b,j}\right).
+$$
+
+This convention is explicit because manuscript Equation (40) uses pool-indexed tariffs and its own $E_{\mathrm{buy}}$ notation, which elsewhere includes loss compensation. Exact replication must align utility accounting and normalization with the original experiment.
+
+### Operational sequence and implementation correspondence
+
+| Step | Operation | State or output | Main implementation |
+|---|---|---|---|
+| 1 | Read tariffs, network inputs, and LP endowments | Slot-specific input state | <code>common/data.py</code> |
+| 2 | Calculate equilibrium, virtual offsets, and real reserves | Regional liquidity pools | <code>emad/pool.py</code> |
+| 3 | Process local seller commitments | Remaining energy, original quote, fee | <code>emad/market.py</code> |
+| 4 | Evaluate the buyer against eligible sellers | Losses and feasible quotations | <code>common/grid.py</code>, <code>emad/market.py</code> |
+| 5 | Select the minimum feasible all-in cost | One seller and pool, or no match | <code>emad/market.py</code> |
+| 6 | Apply reserve and delivery updates | Trade record and loss-account entry | <code>emad/pool.py</code>, <code>common/grid.py</code> |
+| 7 | Reverse unsold commitments | Seller energy/money/fee adjustments | <code>ConcentratedPool.finalize</code> |
+| 8 | Distribute real assets and close pools | LP allocations and settlement records | <code>ConcentratedPool.finalize</code> |
+| 9 | Calculate economic and physical metrics | Energy totals, utilities, prices, timing | <code>common/metrics.py</code>, <code>experiments/</code> |
+
+The mechanism couples a financial reserve transition with a physical-delivery allocation. A complete deployment additionally needs authenticated metering, transaction authorization, oracle integrity, and settlement contracts; these services are outside the Python research implementation.
 
 ## Repository organization
 
