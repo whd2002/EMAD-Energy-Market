@@ -1,3 +1,4 @@
+# Python caches, local environments, and package builds
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -5,8 +6,12 @@ __pycache__/
 .venv/
 build/
 dist/
+
+# Private datasets and optional generated experiment outputs
 data/private/
 results/runs/
+
+# Credentials and external network datasets
 .env
 *.pem
 *.key
