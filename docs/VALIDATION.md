@@ -1,5 +1,7 @@
 # Local validation record
 
+This document archives checks on the initial repository version and excludes later, unexecuted figure implementations from those results.
+
 **Historical record only.** This describes the first repository version. The subsequent original-figure and per-figure-code update was explicitly not run or validated. New `experiments/figures/` modules are outside the scope of the historical checks below. The generated demo image has been removed and automatic CI is disabled.
 
 Validation performed on 2026-12-13 (user-local date), Python 3.12.2, Windows.
