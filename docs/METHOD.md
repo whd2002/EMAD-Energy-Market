@@ -2,7 +2,7 @@
 
 This document presents original Figures 1–4 in context and links the scenario, lifecycle, architecture, and information flow to the implementation.
 
-These images are crops from the supplied paper, including the original captions. They are not newly drawn or generated diagrams. The source page and crop rectangle are recorded in [provenance.json](assets/paper/provenance.json).
+These images are cropped from the supplied paper with the printed caption paragraphs removed. Diagram labels are retained; the figure titles and explanations are provided as editable document text. Source pages and crop rectangles are recorded in [provenance.json](assets/paper/provenance.json).
 
 ## Figure 1 — System preliminaries / 场景图
 
@@ -26,7 +26,7 @@ Page 7. The detailed three-stage architecture corresponds to concentrated-liquid
 
 ![Original Figure 4](assets/paper/figure-04.png)
 
-Page 8. The original flow diagram describes interactions among buyers, sellers, pools, LPs, and the zero account. Captions are preserved as printed, including any original typographical errors.
+Page 8. The original flow diagram describes interactions among buyers, sellers, pools, LPs, and the zero account. Labels within the diagram are retained; the printed caption below it has been cropped out.
 
 Method code: [pool.py](../emad/pool.py), [market.py](../emad/market.py), [penalties.py](../emad/penalties.py).
 
