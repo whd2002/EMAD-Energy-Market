@@ -1,5 +1,7 @@
 # Order Book (ODB)
 
+This document explains price-time order-book matching, its cited portfolio-trading source, and the omitted unit-commitment features.
+
 ## Reference
 
 Dreher et al., A Limit Order Book Based Unit Commitment of a Renewable Energy Unit Portfolio in the European Continuous Intraday Market, EEM 2019.
