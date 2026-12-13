@@ -1,30 +1,18 @@
 # Double Auction (DA)
 
-This document explains welfare allocation and local settlement choices, including the absence of the cited modified-VCG/MTR transfer mechanism.
+This directory implements welfare allocation and participant-level externality transfers with visible operator budget accounting.
 
-## Reference
+Source: Sim, Lee and Yoon, Applied Energy 2025, [DOI](https://doi.org/10.1016/j.apenergy.2024.124543).
 
-Sim, Lee, and Yoon, Incentive-compatible double auction for Peer-to-Peer energy trading considering heterogeneous power losses and transaction costs, Applied Energy 2025.
+`market.py` solves a loss-aware welfare LP over shared resource and network constraints, then reconciles the allocation with physical replay. `payments.py` removes every order of each active participant, resolves the final frozen LP, and derives Clarke-pivot payments. Participants must have a single role within a slot.
 
-DOI: https://doi.org/10.1016/j.apenergy.2024.124543
+The default `payment_rule="vcg"` reports buyer payments, seller receipts, counterfactual welfare, utilities, network cost and operator net balance. A deficit is preserved rather than hidden.
 
-## Local implementation
+The optional `payment_rule="budget_reduction"` repeatedly removes the smallest active edge welfare contribution and recomputes allocation and transfers. It may eliminate all trades.
 
-Welfare-maximizing linear allocation followed by shared physical screening and individually rational midpoint transfers.
+This reduction is **not** the published modified VCG/MTR rule. Candidate screening, loss reconciliation and bid-dependent domain choices prevent claiming truthfulness of the complete physical pipeline, even though the transfer formula is Clarke pivot on the final frozen domain.
 
-## Fidelity boundary
+**Status:** new source is unexecuted and unvalidated.
 
-The published MTR and modified VCG payments are not implemented. This adapter makes no incentive-compatibility claim and must not be presented as an exact reproduction.
-
-This is newly written code. The search did not establish an official author implementation for this exact reference. See [source search](../../docs/BASELINE_SOURCES.md) and [implementation status](../../docs/IMPLEMENTATION_STATUS.md).
-
-## Run
-
-From the repository root:
-
-```bash
-python -m experiments.run --methods DA --output results/runs/da-demo
-```
-
-Each method receives an independent grid state and the same orders. CSV method labels identify local adapters, not author-verified implementations.
+[Payment equations and limitations](../../docs/ALGORITHM_IMPLEMENTATION.md#da-externality-transfers-and-budget-reporting)
 

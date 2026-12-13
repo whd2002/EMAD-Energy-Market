@@ -1,57 +1,53 @@
+"""Network-constrained auction with explicit participant externality transfers."""
+
 import numpy as np
-from scipy.optimize import linprog
-from common.bilateral import execute_pair, feasible_quantity
-from common.types import MarketResult
+from common.allocation import AllocationModel, allocate_trade_payments
+from .payments import pivot_transfers
 
 
 def welfare_allocation(buyers, sellers, grid, excluded=None):
-    pairs = [(buyer_index, seller_index) for buyer_index, buyer in enumerate(buyers)
-             for seller_index, seller in enumerate(sellers)
-             if buyer.user_id != seller.user_id and buyer.user_id != excluded and seller.user_id != excluded]
-    if not pairs:
-        return [], np.array([]), 0.0
-    objective = []
-    constraints = np.zeros((len(buyers) + len(sellers), len(pairs)))
-    limits = [order.energy_mwh for order in buyers + sellers]
-    bounds = []
-    for position, (buyer_index, seller_index) in enumerate(pairs):
-        buyer, seller = buyers[buyer_index], sellers[seller_index]
-        quantity = min(buyer.energy_mwh, seller.energy_mwh)
-        quote = grid.quote(seller.node, buyer.node, quantity)
-        factor = quote.injected_mwh / quantity
-        objective.append(-(buyer.limit_price - seller.limit_price * factor))
-        constraints[buyer_index, position] = 1
-        constraints[len(buyers) + seller_index, position] = factor
-        bounds.append((0, quantity if quote.feasible else 0))
-    solution = linprog(objective, A_ub=constraints, b_ub=limits, bounds=bounds, method='highs')
-    if not solution.success:
-        raise RuntimeError('Welfare LP failed: ' + solution.message)
-    return pairs, solution.x, float(-solution.fun)
+    orders = list(buyers) + list(sellers)
+    tariffs = {order.region: (0.0, float('inf')) for order in orders}
+    model = AllocationModel(orders, grid, tariffs)
+    allocation, welfare, _ = model.welfare(excluded)
+    pairs = [(edge.buyer_index, edge.seller_index - len(buyers)) for edge in model.edges]
+    return pairs, allocation, welfare
 
 
-def clear(orders, grid, tariffs, **options):
-    buyers = [order for order in orders if order.side == 'buy']
-    sellers = [order for order in orders if order.side == 'sell']
-    result = MarketResult('DA')
-    if not buyers or not sellers:
-        return result
-    pairs, allocations, welfare = welfare_allocation(buyers, sellers, grid)
-    remaining = {order.order_id: order.energy_mwh for order in orders}
-    for (buyer_index, seller_index), allocation in zip(pairs, allocations):
-        buyer, seller = buyers[buyer_index], sellers[seller_index]
-        quantity = feasible_quantity(buyer, seller, allocation, grid, remaining)
-        if quantity < 1e-7:
-            continue
-        quote = grid.quote(seller.node, buyer.node, quantity)
-        factor = quote.injected_mwh / quantity
-        lower = max(seller.limit_price, tariffs[seller.region][0])
-        upper = min(buyer.limit_price, tariffs[buyer.region][1]) / factor
-        if lower > upper:
-            continue
-        price = (lower + upper) / 2
-        execute_pair(buyer, seller, quantity, price * factor, price, grid, remaining, tariffs, result)
-    result.diagnostics = {'allocation': 'welfare_lp_then_network_screen', 'planned_welfare': welfare,
-                          'settlement': 'individually_rational_midpoint',
-                          'fidelity': 'NOT_the_published_MTR_modified_VCG_rule',
-                          'incentive_compatibility_claimed': False}
+def clear(orders, grid, tariffs, payment_rule='vcg', network_fee=0.0,
+          budget_tolerance=1e-7, **options):
+    if payment_rule not in {'vcg', 'budget_reduction'} or network_fee < 0 or budget_tolerance < 0:
+        raise ValueError('Unknown payment rule or negative network fee')
+    model = AllocationModel(orders, grid, tariffs, network_fee)
+    reductions = []
+
+    def allocate(current):
+        while True:
+            quantity, welfare, solver = current.welfare()
+            transfers = pivot_transfers(current, quantity)
+            if payment_rule == 'vcg' or transfers['operator_net'] >= -budget_tolerance:
+                return quantity, {'planned_welfare': welfare, 'solver': solver,
+                                  'transfers': transfers}
+            active = np.flatnonzero(quantity > 1e-8)
+            if not len(active):
+                raise RuntimeError('Nonzero deficit for empty allocation')
+            removed = min(active, key=lambda index: current.value[index] * quantity[index])
+            reductions.append({'edge': int(removed), 'quantity': float(quantity[removed]),
+                               'deficit_before': -transfers['operator_net']})
+            current.edges[removed].maximum = 0.0
+            current.rebuild()
+
+    allocation, quotes, trial, diagnostics = model.reconcile(allocate)
+    transfers = diagnostics['transfers']
+    result = allocate_trade_payments(model, allocation, quotes,
+        transfers['buyer_payments'], transfers['seller_receipts'], 'DA')
+    result.diagnostics = {**diagnostics, 'payment_rule': payment_rule,
+        'reduction_history': reductions, 'counterfactual_domain': 'final_frozen_linear_model',
+        'truthfulness_claimed_for_physical_pipeline': False,
+        'fidelity': 'Clarke_pivot_or_edge_reduction_NOT_published_MTR'}
+    result.settlement = [{'kind': 'auction_budget',
+        'buyer_payments': sum(transfers['buyer_payments'].values()),
+        'seller_receipts': sum(transfers['seller_receipts'].values()),
+        'network_cost': transfers['network_cost'], 'operator_net': transfers['operator_net']}]
+    model.commit_trial(trial)
     return result
