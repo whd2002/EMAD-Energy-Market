@@ -1,14 +1,22 @@
 # Proposed EMAD mechanism
 
-This directory implements the proposed method's pool accounting, atomic cross-regional seller selection, and explicit penalty helpers.
+This directory implements regional liquidity pools, seller selection, atomic market accounting, finalization, and supplied-data penalty assessment.
 
-| Module | Responsibility | Mathematical connection |
-|---|---|---|
-| `pool.py` | Equilibrium setup, virtual reserves, quotes, fees, and LP settlement | Manuscript Eqs. (9)–(16), (20), (24), (35)–(38) |
-| `market.py` | Local seller commitments, feasible buyer selection, loss tracking, finalization | Eqs. (18), (21), (31)–(32) and Algorithms 1–3 |
-| `penalties.py` | Reduced shortfall and externality calculation helpers | Related to Section 5; not a complete truth-data/counterfactual pipeline |
+| Module | Purpose |
+|---|---|
+| `config.py` | Typed lifecycle, funding, LP, and routing settings |
+| `pool.py` | Eqs. 9–16 reserves, fee-bearing swaps, refunds and LP shares |
+| `routing.py` | Cross-region candidate screening, exact feasible selection, optional projected multipliers |
+| `engine.py` | Slot lifecycle, explicit wallets, escrow, loss account, physical commit and rollback |
+| `counterfactual.py` | Fixed-endowment actual/truthful replay and metered shortfall assessment |
+| `penalties.py` | Externality expression and tolerance-aware penalty multiplier |
+| `market.py` | Stable `clear` interface delegating to the full engine |
 
-The implementation selects one seller and one pool per buy order. Candidate search is exhaustive, and physical screening uses the shared approximate backend. LP energy is not introduced as a separate physical seller. Original figure and equation explanations are in the [main method section](../README.md#how-emad-works).
+Buy orders are not split. Sellers deposit energy commitments; their proceeds are escrowed and released upon allocation. Unexecuted proceeds reverse during finalization. Multiple LP contributions remain identifiable. Optional external-grid fallback is accounted financially, not redispatched physically.
 
-[Detailed fidelity boundaries](../docs/IMPLEMENTATION_STATUS.md)
+`EMADConfig` exposes routing, retries, grid settlement, explicit balances, LP positions, and ledger detail. Automatic funding is a disclosed simulation convenience. Counterfactual replay requires fixed explicit endowments.
+
+**Source-only expansion:** no code or tests were run. The dual route retains an enumerated feasible incumbent and is not an exact Appendix D reproduction.
+
+[Equation and lifecycle guide](../docs/ALGORITHM_IMPLEMENTATION.md) · [Original method figures](../docs/METHOD.md)
 

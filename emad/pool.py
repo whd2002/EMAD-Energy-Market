@@ -27,6 +27,7 @@ class ConcentratedPool:
         self.initial_energy, self.initial_money = self.energy, self.money
         self.fees = 0.0
         self.closed = False
+        self.trading_started = False
 
     @property
     def price(self):
@@ -37,7 +38,7 @@ class ConcentratedPool:
         return (self.money + self.virtual_money) * (self.energy + self.virtual_energy)
 
     def add_liquidity(self, real_energy):
-        if self.closed or abs(self.price - self.equilibrium) > 1e-8 or real_energy <= 0:
+        if self.closed or self.trading_started or not isfinite(real_energy) or abs(self.price - self.equilibrium) > 1e-8 or real_energy <= 0:
             raise ValueError('Liquidity additions require initialization at equilibrium')
         share = real_energy / self.energy
         added_money = self.money * share
@@ -74,6 +75,7 @@ class ConcentratedPool:
 
     def buy(self, energy):
         quote = self.quote_buy(energy)
+        self.trading_started = True
         self.energy -= energy
         self.money += quote.money + quote.fee
         self.fees += quote.fee
@@ -81,6 +83,7 @@ class ConcentratedPool:
 
     def sell(self, energy):
         quote = self.quote_sell(energy)
+        self.trading_started = True
         self.energy += energy
         self.money -= quote.money - quote.fee
         self.fees += quote.fee
@@ -96,6 +99,10 @@ class ConcentratedPool:
         energy, money, fees = self.energy, self.money, self.fees
         for deposit in seller_deposits:
             unsold = deposit['remaining']
+            if not all(isfinite(deposit[key]) for key in ['remaining', 'energy', 'money', 'fee']):
+                raise ValueError('Commitment balances must be finite')
+            if deposit['energy'] <= 0 or unsold < -1e-8 or unsold > deposit['energy'] + 1e-8:
+                raise ValueError('Invalid unsold commitment quantity')
             fraction = unsold / deposit['energy']
             money_return = deposit['money'] * fraction
             fee_return = deposit['fee'] * fraction

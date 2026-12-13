@@ -1,7 +1,7 @@
-def shortfall_penalty(declared, deliverable, retail_tariff, multiplier=1.0):
-    if min(declared, deliverable, retail_tariff, multiplier) < 0:
+def shortfall_penalty(declared, deliverable, retail_tariff, multiplier=2.0, tolerance=0.0):
+    if min(declared, deliverable, retail_tariff, tolerance) < 0 or multiplier <= 1:
         raise ValueError('Penalty inputs must be nonnegative')
-    return multiplier * retail_tariff * max(0.0, declared - deliverable)
+    return multiplier * retail_tariff * max(0.0, declared - deliverable - tolerance)
 
 
 def externality_penalty(honest_other_utilities, actual_other_utilities,
