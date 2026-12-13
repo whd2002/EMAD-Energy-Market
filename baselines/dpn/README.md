@@ -1,30 +1,16 @@
 # Decentralized Price Negotiation (DPN)
 
-This document explains producer-price iteration, consumer demand allocation, convergence diagnostics, and reconstructed model elements.
+This directory implements constrained consumer responses and producer/network price coordination, replacing the earlier gain-weighted demand heuristic.
 
-## Reference
+Source: Paudel et al., IEEE TSG 2020, [DOI](https://doi.org/10.1109/TSG.2020.2997956). The local utility and step schedule are independently specified.
 
-Paudel et al., Peer-to-Peer Energy Trading in Smart Grid Considering Power Losses and Network Fees, IEEE TSG 2020.
+`negotiation.py` solves each buyer's concave quadratic utility response using SLSQP and an analytical gradient. Supply mismatches update producer prices above reservation floors. Network violations update nonnegative congestion multipliers. Convergence requires price, network, demand, feasibility and complementarity residuals to satisfy the tolerance.
 
-DOI: https://doi.org/10.1109/TSG.2020.2997956
+`market.py` projects negotiated quantities onto joint resource/network constraints without increasing the requested quantities, physically reconciles incremental losses, and settles at producer prices plus the explicit network fee. Network duals coordinate quantities; they are not additional cash transfers.
 
-## Local implementation
+Configure `curvature`, `regularization`, `step_size`, `network_fee`, `max_iterations`, `tolerance`, and `allow_inexact`. The default allows disclosed feasible recovery from a nonconverged iterate; choose `allow_inexact=False` to fail instead. Diagnostics retain prices, demands, all residuals, and recovery distance.
 
-Producer price updates from excess demand, consumer gain-weighted demand allocation, projected prices, diminishing steps, convergence diagnostics.
+**Status:** source-only and unvalidated. Recovery is not a proof of equilibrium or reproduction of the original paper's network-pricing model.
 
-## Fidelity boundary
-
-The consumer response and step schedule are reconstruction choices; the original network-fee and utility model has not been fully reproduced.
-
-This is newly written code. The search did not establish an official author implementation for this exact reference. See [source search](../../docs/BASELINE_SOURCES.md) and [implementation status](../../docs/IMPLEMENTATION_STATUS.md).
-
-## Run
-
-From the repository root:
-
-```bash
-python -m experiments.run --methods DPN --output results/runs/dpn-demo
-```
-
-Each method receives an independent grid state and the same orders. CSV method labels identify local adapters, not author-verified implementations.
+[Objective and update equations](../../docs/ALGORITHM_IMPLEMENTATION.md#dpn-nonlinear-response-and-price-coordination)
 
