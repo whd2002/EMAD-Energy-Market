@@ -2,6 +2,8 @@
 
 This directory connects the manuscript's method, original figures, experimental input contracts, baseline sources, and implementation boundaries.
 
+Original figure assets retain their plots and diagram labels, while the printed caption paragraphs are cropped out. Explanations remain editable text in the corresponding documents.
+
 | Document | Purpose |
 |---|---|
 | [METHOD.md](METHOD.md) | Explain the role of original scenario and method Figures 1–4 |
