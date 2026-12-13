@@ -1,5 +1,7 @@
 # Paper experiments: original figures and matching source code
 
+This index connects each experimental figure to its original image, panel-level explanation, required measurements, and source module.
+
 本目录按论文原图编号组织全部实验结果。图像直接来自论文 PDF；代码仅编写，不运行、不验证，也不生成替代图。
 
 | Figure | Paper page | Panels | Original figure and documentation | Implementation |
