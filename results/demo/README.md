@@ -1,5 +1,7 @@
 # Actual local synthetic demonstration
 
+This document describes the provenance and limitations of the earlier synthetic numerical artifacts; the removed benchmark image is not part of the current documentation.
+
 Generated with:
 
 ```bash
